@@ -27,6 +27,15 @@
         "3001"
       ],
       "port": 3001
+    },
+    {
+      "name": "dev-resmi",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "process.env.FEATURE_KURIKULUM='off';require('child_process').spawn('pnpm',['dev'],{stdio:'inherit',shell:true,env:process.env}).on('exit',c=>process.exit(c))"
+      ],
+      "port": 3000
     }
   ]
 }
