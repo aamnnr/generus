@@ -8,12 +8,13 @@ import type { TreeUnit } from "@/components/unit-picker";
 import { addRole, resetPassword, updateProfile, type AccountFormState } from "../actions";
 import { FormAlert, RoleUnitFields, TempPasswordNotice } from "../components";
 import { confirmSubmit } from "@/components/confirm";
+import { withToast } from "@/components/toast";
 
 export function ProfileForm({ id, name, phone }: { id: string; name: string; phone: string | null }) {
-  const [state, action, pending] = useActionState<AccountFormState, FormData>(updateProfile, {});
+  const [state, action, pending] = useActionState<AccountFormState, FormData>(withToast(updateProfile), {});
   return (
     <form action={action} className="flex flex-col gap-4">
-      <FormAlert error={state.error} ok={state.ok} />
+      <FormAlert error={state.error} />
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Nama lengkap</Label>
@@ -31,10 +32,10 @@ export function ProfileForm({ id, name, phone }: { id: string; name: string; pho
 }
 
 export function AddRoleForm({ userId, units }: { userId: string; units: TreeUnit[] }) {
-  const [state, action, pending] = useActionState<AccountFormState, FormData>(addRole, {});
+  const [state, action, pending] = useActionState<AccountFormState, FormData>(withToast(addRole), {});
   return (
     <form action={action} className="flex flex-col gap-3 border-t pt-4">
-      <FormAlert error={state.error} ok={state.ok} />
+      <FormAlert error={state.error} />
       <input type="hidden" name="userId" value={userId} />
       <RoleUnitFields units={units} defaults={state.error ? state.values : undefined} />
       <Button type="submit" variant="outline" disabled={pending} className="w-fit">
@@ -45,7 +46,7 @@ export function AddRoleForm({ userId, units }: { userId: string; units: TreeUnit
 }
 
 export function ResetPasswordForm({ id, email }: { id: string; email: string | null }) {
-  const [state, action, pending] = useActionState<AccountFormState, FormData>(resetPassword, {});
+  const [state, action, pending] = useActionState<AccountFormState, FormData>(withToast(resetPassword), {});
   return (
     <form
       action={action}

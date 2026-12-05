@@ -21,6 +21,7 @@ import { setPublished } from "../../actions";
 import { AddTargetPanel, Collapsible, DeletePeriodButton, PeriodForm, TargetRowEditor, type TargetDefaults, type TargetFormData } from "../../forms";
 import { dateRange, PeriodPills, TargetContent, todayIso } from "../../shared";
 import { PageLoading } from "@/components/page-loading";
+import { UrlFlash } from "@/components/toast";
 import { InlineAction } from "@/components/inline-action";
 
 export const metadata: Metadata = { title: "Target periode" };
@@ -29,6 +30,7 @@ export default function PeriodePage({ params, searchParams }: PageProps<"/kuriku
   return (
     <>
       <BackLink href="/kurikulum">Kembali ke kurikulum</BackLink>
+      <UrlFlash messages={{ dibuat: "Periode dibuat. Tambahkan target materinya." }} />
       <Suspense fallback={<PageLoading />}>
         <Periode params={params} searchParams={searchParams} />
       </Suspense>
@@ -93,6 +95,11 @@ async function Periode({ params, searchParams }: PageProps<"/kurikulum/periode/[
               fields={{ id: period.id, publish: period.publishedAt ? "0" : "1" }}
               variant={period.publishedAt ? "outline" : "default"}
               size="default"
+              confirm={
+                period.publishedAt
+                  ? { title: "Kembalikan periode ke draf?", description: "Admin tidak bisa melihat target periode ini sampai diterbitkan lagi. Capaian yang sudah diisi tetap tersimpan.", confirmLabel: "Kembalikan ke draf" }
+                  : { title: `Terbitkan periode ${period.name}?`, description: "Semua admin langsung bisa melihat target dan mengisi capaian periode ini.", confirmLabel: "Terbitkan" }
+              }
             >
               {period.publishedAt ? <Undo2 aria-hidden /> : <Send aria-hidden />}
               {period.publishedAt ? "Kembalikan ke draf" : "Terbitkan"}

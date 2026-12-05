@@ -7,6 +7,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { CheckIcon, LockIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { useOffline } from "next/offline";
 import { downloadRoster } from "@/app/(app)/agenda/actions";
+import { notify } from "@/components/toast";
 import { requestSync } from "@/components/outbox-sync";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,12 +44,14 @@ export function Scanner() {
       const res = await downloadRoster(agendaId);
       if (res.error || !res.agenda || !res.rows) {
         setDownload({ state: "error", message: res.error ?? "Gagal mengunduh daftar peserta." });
-        return;
+        return false;
       }
       await saveRoster(res.agenda, res.rows.map((r) => ({ ...r, status: r.status as RosterItem["status"] })));
       setDownload({ state: "idle" });
+      return true;
     } catch {
       setDownload({ state: "error", message: "Tidak bisa terhubung. Memakai daftar yang tersimpan di perangkat." });
+      return false;
     }
   }, [agendaId]);
 
@@ -184,7 +187,7 @@ export function Scanner() {
           {download.state === "loading" && " · memperbarui…"}
           {download.state === "error" && agenda && ` · ${download.message}`}
         </span>
-        <Button size="xs" variant="ghost" onClick={() => void refresh()} disabled={download.state === "loading" || offline}>
+        <Button size="xs" variant="ghost" onClick={() => void refresh().then((ok) => ok !== undefined && notify(ok ? "Daftar peserta diperbarui." : "Gagal memperbarui daftar peserta.", ok ? "success" : "error"))} disabled={download.state === "loading" || offline}>
           Perbarui daftar
         </Button>
       </div>

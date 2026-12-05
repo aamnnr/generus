@@ -3,6 +3,7 @@ import { Amiri, Geist_Mono, Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { ConfirmHost } from "@/components/confirm";
 import { FormValidation } from "@/components/form-validation";
 import { Pwa } from "@/components/pwa";
+import { Toaster } from "@/components/toast";
 import { APP_NAME, BRAND_COLOR } from "@/lib/app-icon";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Pwa />
         {children}
         <ConfirmHost />
+        <Toaster />
         <FormValidation />
       </body>
     </html>

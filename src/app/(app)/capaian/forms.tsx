@@ -14,18 +14,13 @@ import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/compon
 import { CAPAIAN_LABEL, formatPosition, kitabStatus, parsePosition, type CapaianStatus, type KitabUnit } from "@/lib/kurikulum-format";
 import { saveAchievements, saveKitabProgress, setDelivery, type CapaianState } from "./actions";
 import { DateInput } from "@/components/ui/date-input";
+import { withToast } from "@/components/toast";
 
 function Status({ state }: { state: CapaianState }) {
   if (state.error)
     return (
       <Alert variant="destructive">
         <AlertDescription>{state.error}</AlertDescription>
-      </Alert>
-    );
-  if (state.ok)
-    return (
-      <Alert>
-        <AlertDescription>{state.ok}</AlertDescription>
       </Alert>
     );
   return null;
@@ -154,7 +149,7 @@ export function AchievementChecklist({ targetId, rows }: { targetId: string; row
   // Hanya simpan yang diubah; sisanya mengikuti data server terbaru.
   const [edits, setEdits] = useState<Record<string, CapaianStatus>>({});
   const [state, action, pending] = useActionState<CapaianState, FormData>(async (prev, fd) => {
-    const res = await saveAchievements(prev, fd);
+    const res = await withToast(saveAchievements)(prev, fd);
     if (!res.error) setEdits({});
     return res;
   }, {});
@@ -216,7 +211,7 @@ export function AchievementChecklist({ targetId, rows }: { targetId: string; row
 // ---------------------------------------------------------------------------
 
 export function DeliveryToggle({ targetId, kelompokId, deliveredOn, today }: { targetId: string; kelompokId: string; deliveredOn: string | null; today: string }) {
-  const [state, action, pending] = useActionState(setDelivery, {});
+  const [state, action, pending] = useActionState(withToast(setDelivery), {});
   const [date, setDate] = useState(today);
   const label = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
 
@@ -276,7 +271,7 @@ export function KitabBulkForm({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [position, setPosition] = useState("");
   const [state, action, pending] = useActionState<CapaianState, FormData>(async (prev, fd) => {
-    const res = await saveKitabProgress(prev, fd);
+    const res = await withToast(saveKitabProgress)(prev, fd);
     if (!res.error) {
       setSelected(new Set());
       setPosition("");
@@ -373,7 +368,7 @@ export function KitabBulkForm({
 export function KitabSingleForm({ kitab, generusId, today }: { kitab: { id: string; unit: KitabUnit; total: number }; generusId: string; today: string }) {
   const [position, setPosition] = useState("");
   const [state, action, pending] = useActionState<CapaianState, FormData>(async (prev, fd) => {
-    const res = await saveKitabProgress(prev, fd);
+    const res = await withToast(saveKitabProgress)(prev, fd);
     if (!res.error) setPosition("");
     return res;
   }, {});
@@ -400,7 +395,6 @@ export function KitabSingleForm({ kitab, generusId, today }: { kitab: { id: stri
         <span className={`text-xs ${parsed ? "text-status-hadir" : "text-destructive"}`}>{parsed ? `✓ ${formatPosition(kitab.unit, parsed)}` : "Tidak dikenali"}</span>
       )}
       {state.error && <span className="text-sm text-destructive">{state.error}</span>}
-      {state.ok && <span className="text-sm text-muted-foreground">{state.ok}</span>}
     </form>
   );
 }
@@ -409,7 +403,7 @@ export function KitabSingleForm({ kitab, generusId, today }: { kitab: { id: stri
 export function GenerusAchievementForm({ generusId, items }: { generusId: string; items: { targetId: string; status: CapaianStatus; label: React.ReactNode }[] }) {
   const [edits, setEdits] = useState<Record<string, CapaianStatus>>({});
   const [state, action, pending] = useActionState<CapaianState, FormData>(async (prev, fd) => {
-    const res = await saveAchievements(prev, fd);
+    const res = await withToast(saveAchievements)(prev, fd);
     if (!res.error) setEdits({});
     return res;
   }, {});

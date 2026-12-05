@@ -1,3 +1,4 @@
+import { FlashToast } from "@/components/toast";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { UnitPicker } from "@/components/unit-picker";
@@ -8,7 +9,6 @@ import { FilterDisclosure } from "@/components/filter-disclosure";
 import { initials } from "@/components/shell/nav";
 import { MosqueSilhouette } from "@/components/shell/ornament";
 import { z } from "zod";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -77,11 +77,7 @@ async function GenerusList({ searchParams }: Pick<PageProps<"/generus">, "search
 
   return (
     <>
-      {raw.pesan === "dihapus" && (
-        <Alert>
-          <AlertDescription>Data generus dihapus.</AlertDescription>
-        </Alert>
-      )}
+      <FlashToast message={raw.pesan === "dihapus" ? "Data generus dihapus." : null} />
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="text-2xl font-bold">Generus</h1>

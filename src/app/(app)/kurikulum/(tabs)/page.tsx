@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/app-link";
 import { ChevronRight, Plus } from "lucide-react";
 import { EmptyState } from "@/components/page-header";
+import { UrlFlash } from "@/components/toast";
 import { buttonVariants } from "@/components/ui/button";
 import { canEditCurriculum, getCurrentUser } from "@/lib/auth";
 import { listPeriods } from "@/lib/kurikulum";
@@ -18,6 +19,7 @@ export default async function KurikulumPage() {
 
   return (
     <>
+      <UrlFlash messages={{ "periode-dihapus": "Periode dihapus." }} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Target materi pembelajaran per periode dari Tim Kurikulum PPG.</p>
         {editor && (

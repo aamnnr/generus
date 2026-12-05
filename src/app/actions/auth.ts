@@ -55,7 +55,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 export async function logout() {
   const supabase = await createSupabaseServer({ writeCookies: true });
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/login?status=keluar");
 }
 
 const passwordSchema = z

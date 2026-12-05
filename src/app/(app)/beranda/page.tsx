@@ -1,3 +1,4 @@
+import { FlashToast } from "@/components/toast";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
@@ -67,11 +68,7 @@ async function Beranda({ searchParams }: Pick<PageProps<"/beranda">, "searchPara
 
   return (
     <>
-      {params.status === "password-diganti" && (
-        <Alert>
-          <AlertDescription>Password berhasil diganti.</AlertDescription>
-        </Alert>
-      )}
+      <FlashToast message={params.status === "password-diganti" ? "Password berhasil diganti." : null} param="status" />
 
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col">

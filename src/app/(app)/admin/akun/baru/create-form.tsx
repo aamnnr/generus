@@ -1,6 +1,7 @@
 "use client";
 
 import { RequestKey } from "@/components/request-key";
+import { withToast } from "@/components/toast";
 import { useActionState, useState } from "react";
 import Link from "@/components/app-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -17,7 +18,7 @@ export function CreateAccountForm({ units }: { units: TreeUnit[] }) {
 }
 
 function Form({ units, onReset }: { units: TreeUnit[]; onReset: () => void }) {
-  const [state, action, pending] = useActionState<AccountFormState, FormData>(createAccount, {});
+  const [state, action, pending] = useActionState<AccountFormState, FormData>(withToast(createAccount), {});
 
   if (state.tempPassword && state.accountId) {
     return (

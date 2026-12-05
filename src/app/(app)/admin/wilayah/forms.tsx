@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addUnit, deleteUnit, renameUnit, type WilayahFormState } from "./actions";
 import { confirmSubmit } from "@/components/confirm";
+import { withToast } from "@/components/toast";
 
 function Message({ state }: { state: WilayahFormState }) {
   if (state.error) return <p className="text-sm text-destructive">{state.error}</p>;
-  if (state.ok) return <p className="text-sm text-muted-foreground">{state.ok}</p>;
   return null;
 }
 
 export function AddUnitForm({ parentId, level }: { parentId?: string; level: "daerah" | "desa" | "kelompok" }) {
-  const [state, action, pending] = useActionState<WilayahFormState, FormData>(addUnit, {});
+  const [state, action, pending] = useActionState<WilayahFormState, FormData>(withToast(addUnit), {});
   const label = level;
   return (
     <form action={action} className="flex flex-col gap-2">
@@ -48,13 +48,13 @@ export function UnitRow({
   const [editing, setEditing] = useState(false);
   const [renameState, rename, renaming] = useActionState<WilayahFormState, FormData>(
     async (prev, fd) => {
-      const res = await renameUnit(prev, fd);
+      const res = await withToast(renameUnit)(prev, fd);
       if (!res.error) setEditing(false);
       return res;
     },
     {},
   );
-  const [deleteState, remove, deleting] = useActionState<WilayahFormState, FormData>(deleteUnit, {});
+  const [deleteState, remove, deleting] = useActionState<WilayahFormState, FormData>(withToast(deleteUnit), {});
 
   if (editing) {
     return (
@@ -99,7 +99,6 @@ export function UnitRow({
         </div>
       </div>
       <Message state={deleteState} />
-      {renameState.ok && <Message state={renameState} />}
     </div>
   );
 }

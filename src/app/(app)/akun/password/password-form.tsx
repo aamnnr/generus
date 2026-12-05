@@ -3,12 +3,13 @@
 import { PasswordInput } from "@/components/ui/password-input";
 import { useActionState } from "react";
 import { changePassword, type FormState } from "@/app/actions/auth";
+import { withToast } from "@/components/toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 export function PasswordForm({ requireCurrent }: { requireCurrent: boolean }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(changePassword, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(withToast(changePassword), {});
   return (
     <form action={action} className="flex flex-col gap-4">
       {state.error && (

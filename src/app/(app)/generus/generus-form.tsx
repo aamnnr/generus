@@ -1,6 +1,7 @@
 "use client";
 
 import { RequestKey } from "@/components/request-key";
+import { withToast } from "@/components/toast";
 import { useActionState, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export function GenerusForm({
   kelompok?: TreeUnit[];
   submitLabel: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(withToast(action), {});
   // Setelah submit, nilai yang dikirim menjadi nilai awal baru (React mengosongkan form).
   const v: Record<string, string | null | undefined> = { ...defaults, ...state.values };
   return (
@@ -49,11 +50,6 @@ export function GenerusForm({
       {state.error && (
         <Alert variant="destructive">
           <AlertDescription>{state.error}</AlertDescription>
-        </Alert>
-      )}
-      {state.ok && (
-        <Alert>
-          <AlertDescription>{state.ok}</AlertDescription>
         </Alert>
       )}
       {defaults.id && <input type="hidden" name="id" value={defaults.id} />}

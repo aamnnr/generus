@@ -5,7 +5,6 @@ import Link from "@/components/app-link";
 import { BackLink } from "@/components/page-header";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, ChevronRight, ScanLine, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -31,6 +30,7 @@ import { formatDateLong, formatDateTime, formatTime, zoneLabel } from "@/lib/tim
 import { AttendanceChecklist } from "./checklist";
 import { removeScanner } from "../actions";
 import { InlineAction } from "@/components/inline-action";
+import { FlashToast } from "@/components/toast";
 import { AddScannerForm, CancelForm, LockForm } from "./manage-forms";
 import { PageLoading } from "@/components/page-loading";
 import { QueryForm } from "@/components/query-form";
@@ -94,11 +94,7 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/agenda/[id]">, 
 
   return (
     <>
-      {notice && (
-        <Alert>
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      )}
+      <FlashToast message={notice} />
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className={`text-2xl font-bold md:text-[26px] ${a.cancelledAt ? "line-through text-muted-foreground" : ""}`}>{a.title}</h1>
@@ -207,7 +203,12 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/agenda/[id]">, 
                   {scanners.map((s) => (
                     <li key={s.userId} className="flex items-center justify-between gap-2">
                       <span className={s.expiresAt < now ? "text-muted-foreground line-through" : ""}>{s.name}</span>
-                      <InlineAction action={removeScanner} fields={{ agendaId: a.id, userId: s.userId }} size="xs">
+                      <InlineAction
+                        action={removeScanner}
+                        fields={{ agendaId: a.id, userId: s.userId }}
+                        size="xs"
+                        confirm={{ title: `Cabut akses pindai ${s.name}?`, description: "Petugas ini tidak bisa memindai agenda ini lagi.", confirmLabel: "Cabut akses", destructive: true }}
+                      >
                         Cabut
                       </InlineAction>
                     </li>

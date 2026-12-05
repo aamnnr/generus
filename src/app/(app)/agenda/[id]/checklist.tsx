@@ -5,6 +5,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useOffline } from "next/offline";
 import { confirmDialog } from "@/components/confirm";
 import { requestSync } from "@/components/outbox-sync";
+import { notify } from "@/components/toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,7 +102,9 @@ export function AttendanceChecklist({ agendaId, rows, showGroup }: { agendaId: s
       description: "Semua peserta di daftar ini yang belum punya status akan dicatat Hadir. Bila ada yang keliru, ubah satu per satu.",
       confirmLabel: "Ya, hadirkan semua",
     });
-    if (ok) await record(targets.map((r) => ({ generusId: r.generusId, status: "hadir" as const })));
+    if (!ok) return;
+    await record(targets.map((r) => ({ generusId: r.generusId, status: "hadir" as const })));
+    notify(`${targets.length} peserta dicatat hadir.`);
   };
 
   return (
@@ -126,10 +129,21 @@ export function AttendanceChecklist({ agendaId, rows, showGroup }: { agendaId: s
               {rejected.length} perubahan ditolak server: {rejected[0].error}
             </span>
             <span className="flex gap-2">
-              <Button type="button" size="sm" variant="outline" onClick={async () => (await retryRejected(), requestSync())}>
+              <Button type="button" size="sm" variant="outline" onClick={async () => (await retryRejected(), requestSync(), notify("Mengirim ulang perubahan…"))}>
                 Coba lagi
               </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={async () => (await discardRejected(agendaId), setLocal({}))}>
+              <Button type="button" size="sm" variant="ghost" onClick={async () => {
+                  const ok = await confirmDialog({
+                    title: `Buang ${rejected.length} perubahan yang ditolak?`,
+                    description: "Perubahan ini tidak tersimpan di server dan akan dihapus dari perangkat.",
+                    confirmLabel: "Buang",
+                    destructive: true,
+                  });
+                  if (!ok) return;
+                  await discardRejected(agendaId);
+                  setLocal({});
+                  notify("Perubahan yang ditolak dibuang.");
+                }}>
                 Buang perubahan ini
               </Button>
             </span>

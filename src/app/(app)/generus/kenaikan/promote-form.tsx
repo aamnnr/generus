@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { TransitionKey } from "@/lib/kenaikan-rules";
 import { promoteGenerus, type PromoteState } from "./actions";
 import { confirmSubmit } from "@/components/confirm";
+import { withToast } from "@/components/toast";
 
 export interface PromoteRow {
   id: string;
@@ -31,17 +32,12 @@ export function PromoteForm({
   targetLabel: string;
   rows: PromoteRow[];
 }) {
-  const [state, action, pending] = useActionState<PromoteState, FormData>(promoteGenerus, {});
+  const [state, action, pending] = useActionState<PromoteState, FormData>(withToast(promoteGenerus), {});
   return (
     <div className="flex flex-col gap-4">
       {state.error && (
         <Alert variant="destructive">
           <AlertDescription>{state.error}</AlertDescription>
-        </Alert>
-      )}
-      {state.ok && (
-        <Alert>
-          <AlertDescription>{state.ok}</AlertDescription>
         </Alert>
       )}
       {/* key: setelah simpan, pilihan dibangun ulang dari daftar terbaru. */}

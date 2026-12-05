@@ -74,7 +74,11 @@ async function Detail({ params }: Pick<PageProps<"/admin/akun/[id]">, "params">)
                     {roleLabel(r)} · <span className="text-muted-foreground">{r.unitName}</span>
                   </span>
                   {!(isSelf && r.role === "superadmin") && (
-                    <InlineAction action={removeRole} fields={{ userId: account.id, roleId: r.id }}>
+                    <InlineAction
+                      action={removeRole}
+                      fields={{ userId: account.id, roleId: r.id }}
+                      confirm={{ title: `Hapus peran ${roleLabel(r)} di ${r.unitName}?`, description: "Akses akun ini ke unit tersebut langsung dicabut.", confirmLabel: "Hapus peran", destructive: true }}
+                    >
                       Hapus
                     </InlineAction>
                   )}
@@ -100,6 +104,11 @@ async function Detail({ params }: Pick<PageProps<"/admin/akun/[id]">, "params">)
                 fields={{ id: account.id, active: String(!account.active) }}
                 variant={account.active ? "destructive" : "outline"}
                 size="default"
+                confirm={
+                  account.active
+                    ? { title: `Nonaktifkan akun ${account.name}?`, description: "Akun langsung keluar dari semua perangkat dan tidak bisa login sampai diaktifkan kembali.", confirmLabel: "Nonaktifkan", destructive: true }
+                    : undefined
+                }
               >
                 {account.active ? "Nonaktifkan akun" : "Aktifkan kembali"}
               </InlineAction>

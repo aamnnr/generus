@@ -7,6 +7,7 @@ import { requireCurriculumEditor } from "@/lib/auth";
 import { listMateri } from "@/lib/kurikulum";
 import { ASPEK_LABEL, ASPEK_ORDER, type Aspek } from "@/lib/kurikulum-format";
 import { QueryForm } from "@/components/query-form";
+import { UrlFlash } from "@/components/toast";
 import { TAB_TRANSITION } from "@/lib/transitions";
 import { ChipNav } from "@/components/segment-nav";
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Pustaka materi" };
 export default function MateriPage({ searchParams }: PageProps<"/kurikulum/materi">) {
   return (
     <>
+      <UrlFlash messages={{ dibuat: "Materi ditambahkan." }} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Materi yang bisa dipakai ulang di setiap periode: hafalan, dalil, doa, akhlaq, dan lainnya.</p>
         <Link href="/kurikulum/materi/baru" className={buttonVariants()}>

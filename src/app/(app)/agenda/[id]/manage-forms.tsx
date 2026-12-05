@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { addScanner, cancelAgenda, lockAgenda, type AgendaFormState } from "../actions";
 import { confirmSubmit } from "@/components/confirm";
+import { withToast } from "@/components/toast";
 
 function Message({ state }: { state: AgendaFormState }) {
   if (state.error)
@@ -14,17 +15,11 @@ function Message({ state }: { state: AgendaFormState }) {
         <AlertDescription>{state.error}</AlertDescription>
       </Alert>
     );
-  if (state.ok)
-    return (
-      <Alert>
-        <AlertDescription>{state.ok}</AlertDescription>
-      </Alert>
-    );
   return null;
 }
 
 export function LockForm({ id }: { id: string }) {
-  const [state, action, pending] = useActionState(lockAgenda, {});
+  const [state, action, pending] = useActionState(withToast(lockAgenda), {});
   return (
     <form
       action={action}
@@ -46,7 +41,7 @@ export function LockForm({ id }: { id: string }) {
 }
 
 export function CancelForm({ id, recurring }: { id: string; recurring: boolean }) {
-  const [state, action, pending] = useActionState(cancelAgenda, {});
+  const [state, action, pending] = useActionState(withToast(cancelAgenda), {});
   return (
     <form
       action={action}
@@ -70,7 +65,7 @@ export function CancelForm({ id, recurring }: { id: string; recurring: boolean }
 }
 
 export function AddScannerForm({ agendaId, candidates }: { agendaId: string; candidates: { id: string; name: string; email: string | null }[] }) {
-  const [state, action, pending] = useActionState(addScanner, {});
+  const [state, action, pending] = useActionState(withToast(addScanner), {});
   return (
     <form action={action} className="flex flex-col gap-2">
       <Message state={state} />

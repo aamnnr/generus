@@ -10,13 +10,24 @@ import { cn } from "cn";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ImportRow } from "@/lib/import/generus-import";
 import { commitImport, previewImport, type ImportState } from "./actions";
+import { confirmDialog } from "@/components/confirm";
+import { notify } from "@/components/toast";
 
 export function ImportFlow() {
   // File disimpan di state: React mengosongkan <input type="file"> setelah action,
   // padahal file yang sama perlu dikirim lagi saat konfirmasi.
   const [file, setFile] = useState<File | null>(null);
-  const [preview, runPreview, previewing] = useActionState<ImportState, FormData>(previewImport, { step: "upload" });
-  const [result, runCommit, committing] = useActionState<ImportState, FormData>(commitImport, { step: "upload" });
+  const [preview, runPreview, previewing] = useActionState<ImportState, FormData>(async (prev: ImportState, fd: FormData) => {
+    const res = await previewImport(prev, fd);
+    if (res.error) notify(res.error, "error");
+    return res;
+  }, { step: "upload" });
+  const [result, runCommit, committing] = useActionState<ImportState, FormData>(async (prev: ImportState, fd: FormData) => {
+    const res = await commitImport(prev, fd);
+    if (res.error) notify(res.error, "error");
+    else if (res.step === "done") notify(`${(res.imported ?? 0).toLocaleString("id-ID")} generus berhasil diimport.`);
+    return res;
+  }, { step: "upload" });
   const [, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -140,7 +151,14 @@ export function ImportFlow() {
               mengimport baris yang siap saja.
             </p>
           )}
-          <Button className="w-fit" disabled={counts.ok === 0 || busy} onClick={() => send(runCommit)}>
+          <Button className="w-fit" disabled={counts.ok === 0 || busy} onClick={async () => {
+              const ok = await confirmDialog({
+                title: `Simpan ${counts.ok.toLocaleString("id-ID")} generus dari file ini?`,
+                description: "Data langsung masuk ke daftar generus. Bila ada yang salah, perlu dihapus atau diubah satu per satu.",
+                confirmLabel: "Simpan semua",
+              });
+              if (ok) send(runCommit);
+            }}>
             {committing ? "Menyimpan…" : `Simpan ${counts.ok.toLocaleString("id-ID")} generus`}
           </Button>
         </>

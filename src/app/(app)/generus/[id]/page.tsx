@@ -1,3 +1,4 @@
+import { FlashToast } from "@/components/toast";
 import { Suspense } from "react";
 import { StickyColumns } from "@/components/sticky-columns";
 import type { Metadata } from "next";
@@ -6,7 +7,6 @@ import { BackLink, PageHeader, Pill } from "@/components/page-header";
 import { initials } from "@/components/shell/nav";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -67,11 +67,7 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/generus/[id]">,
 
   return (
     <>
-      {sp.pesan === "dibuat" && (
-        <Alert>
-          <AlertDescription>Generus ditambahkan.</AlertDescription>
-        </Alert>
-      )}
+      <FlashToast message={sp.pesan === "dibuat" ? "Generus ditambahkan." : null} />
       <div className="flex items-center gap-4">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-bold text-secondary-foreground md:size-16">
           {initials(g.name)}

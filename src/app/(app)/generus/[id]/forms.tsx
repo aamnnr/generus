@@ -10,6 +10,7 @@ import type { TreeUnit } from "@/components/unit-picker";
 import { changeStatus, deleteGenerus, mutateGenerus, reissueCard, type GenerusFormState } from "../actions";
 import { KelompokSelect } from "../generus-form";
 import { confirmSubmit } from "@/components/confirm";
+import { withToast } from "@/components/toast";
 import { DateInput } from "@/components/ui/date-input";
 
 function Message({ state }: { state: GenerusFormState }) {
@@ -17,12 +18,6 @@ function Message({ state }: { state: GenerusFormState }) {
     return (
       <Alert variant="destructive">
         <AlertDescription>{state.error}</AlertDescription>
-      </Alert>
-    );
-  if (state.ok)
-    return (
-      <Alert>
-        <AlertDescription>{state.ok}</AlertDescription>
       </Alert>
     );
   return null;
@@ -35,7 +30,7 @@ const todayLocal = () => {
 
 /** Tandai Menikah / Pindah Sambung. */
 export function StatusForm({ id }: { id: string }) {
-  const [state, action, pending] = useActionState(changeStatus, {});
+  const [state, action, pending] = useActionState(withToast(changeStatus), {});
   const [today] = useState(todayLocal);
   return (
     <form
@@ -78,7 +73,7 @@ export function StatusForm({ id }: { id: string }) {
 }
 
 export function ReactivateForm({ id }: { id: string }) {
-  const [state, action, pending] = useActionState(changeStatus, {});
+  const [state, action, pending] = useActionState(withToast(changeStatus), {});
   const [today] = useState(todayLocal);
   return (
     <form action={action} className="flex flex-col gap-3">
@@ -94,10 +89,14 @@ export function ReactivateForm({ id }: { id: string }) {
 }
 
 export function MutateForm({ id, units }: { id: string; units: TreeUnit[] }) {
-  const [state, action, pending] = useActionState(mutateGenerus, {});
+  const [state, action, pending] = useActionState(withToast(mutateGenerus), {});
   const targets = units.filter((u) => u.selectable);
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form
+      action={action}
+      className="flex flex-col gap-3"
+      onSubmit={confirmSubmit({ title: "Pindahkan generus ke kelompok lain?", description: "Generus akan dikelola kelompok tujuan; kelompok asal tidak bisa mengubah datanya lagi.", confirmLabel: "Pindahkan" })}
+    >
       <Message state={state} />
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-col gap-2">
@@ -112,7 +111,7 @@ export function MutateForm({ id, units }: { id: string; units: TreeUnit[] }) {
 }
 
 export function DeleteForm({ id, name }: { id: string; name: string }) {
-  const [state, action, pending] = useActionState(deleteGenerus, {});
+  const [state, action, pending] = useActionState(withToast(deleteGenerus), {});
   return (
     <form
       action={action}
@@ -129,7 +128,7 @@ export function DeleteForm({ id, name }: { id: string; name: string }) {
 }
 
 export function ReissueCardForm({ id }: { id: string }) {
-  const [state, action, pending] = useActionState(reissueCard, {});
+  const [state, action, pending] = useActionState(withToast(reissueCard), {});
   return (
     <form
       action={action}

@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FlashToast } from "@/components/toast";
 
 const NOTICE: Record<string, string> = {
   nonaktif: "Akun Anda dinonaktifkan. Hubungi superadmin.",
@@ -21,6 +22,7 @@ export function LoginForm() {
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      <FlashToast message={status === "keluar" ? "Anda sudah keluar." : null} param="status" />
       {message && (
         <Alert variant="destructive">
           <AlertDescription>{message}</AlertDescription>

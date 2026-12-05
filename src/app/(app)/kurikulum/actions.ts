@@ -79,7 +79,7 @@ export async function savePeriod(_prev: KurikulumFormState, fd: FormData): Promi
   if (!res.ok) return fail(fd, res.error);
   revalidateKurikulum();
   if (id) return { ok: "Periode disimpan." };
-  redirect(`/kurikulum/periode/${res.data}`);
+  redirect(`/kurikulum/periode/${res.data}?pesan=dibuat`);
 }
 
 export async function setPublished(_prev: KurikulumFormState, fd: FormData): Promise<KurikulumFormState> {
@@ -110,7 +110,7 @@ export async function deletePeriod(_prev: KurikulumFormState, fd: FormData): Pro
     return { error: res.error.startsWith("Data masih dipakai") ? "Tidak bisa dihapus: sudah ada capaian yang diisi untuk periode ini." : res.error };
   }
   revalidateKurikulum();
-  redirect("/kurikulum");
+  redirect("/kurikulum?pesan=periode-dihapus");
 }
 
 // ---------------------------------------------------------------------------
@@ -321,7 +321,7 @@ export async function saveMateri(_prev: KurikulumFormState, fd: FormData): Promi
   if (!res.ok) return fail(fd, res.error);
   revalidateKurikulum();
   if (id) return { ok: "Materi disimpan." };
-  redirect("/kurikulum/materi");
+  redirect("/kurikulum/materi?pesan=dibuat");
 }
 
 export async function setMateriArchived(_prev: KurikulumFormState, fd: FormData): Promise<KurikulumFormState> {

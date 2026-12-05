@@ -2,6 +2,8 @@
 
 import { useActionState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { withToast } from "@/components/toast";
+import { confirmSubmit, type ConfirmOptions } from "@/components/confirm";
 
 export interface InlineActionState {
   error?: string;
@@ -10,7 +12,7 @@ export interface InlineActionState {
 
 /**
  * Tombol aksi kecil (hapus/cabut/aktifkan) di halaman server. Menampilkan pesan error
- * dari aksi di sampingnya, alih-alih gagal diam-diam.
+ * dari aksi di sampingnya (dan toast), alih-alih gagal diam-diam.
  */
 export function InlineAction({
   action,
@@ -18,16 +20,19 @@ export function InlineAction({
   children,
   variant = "ghost",
   size = "sm",
+  confirm,
 }: {
   action: (prev: InlineActionState, fd: FormData) => Promise<InlineActionState>;
   fields: Record<string, string>;
   children: ReactNode;
   variant?: ComponentProps<typeof Button>["variant"];
   size?: ComponentProps<typeof Button>["size"];
+  /** Minta konfirmasi dulu (aksi yang mencabut akses/menghapus). */
+  confirm?: ConfirmOptions;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(withToast(action), {});
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form action={formAction} onSubmit={confirm ? confirmSubmit(confirm) : undefined} className="flex items-center gap-2">
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}

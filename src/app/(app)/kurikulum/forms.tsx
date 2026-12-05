@@ -31,6 +31,8 @@ import {
 import { DateInput } from "@/components/ui/date-input";
 import { SuggestInput } from "@/components/ui/suggest-input";
 import { RequestKey } from "@/components/request-key";
+import { confirmDialog, confirmSubmit } from "@/components/confirm";
+import { notify, withToast } from "@/components/toast";
 
 // ---------------------------------------------------------------------------
 // Bagian umum
@@ -51,12 +53,6 @@ function Status({ state }: { state: KurikulumFormState }) {
     return (
       <Alert variant="destructive">
         <AlertDescription>{state.error}</AlertDescription>
-      </Alert>
-    );
-  if (state.ok)
-    return (
-      <Alert>
-        <AlertDescription>{state.ok}</AlertDescription>
       </Alert>
     );
   return null;
@@ -163,7 +159,7 @@ export interface MateriDefaults {
 }
 
 export function MateriForm({ defaults, mapelSuggestions }: { defaults: MateriDefaults; mapelSuggestions: Record<Aspek, string[]> }) {
-  const [state, action, pending] = useActionState(saveMateri, {});
+  const [state, action, pending] = useActionState(withToast(saveMateri), {});
   const v = { ...defaults, ...state.values } as Record<string, string | null | undefined>;
   const [aspek, setAspek] = useState<Aspek>((v.aspek as Aspek) || "alim");
   return (
@@ -194,7 +190,7 @@ export function MateriForm({ defaults, mapelSuggestions }: { defaults: MateriDef
 
 export function KitabForm({ defaults, onDone }: { defaults?: { id: string; title: string; unit: KitabUnit; total: number; sortOrder: number }; onDone?: () => void }) {
   const [state, action, pending] = useActionState<KurikulumFormState, FormData>(async (prev, fd) => {
-    const res = await saveKitab(prev, fd);
+    const res = await withToast(saveKitab)(prev, fd);
     if (!res.error) onDone?.();
     return res;
   }, {});
@@ -265,7 +261,7 @@ export interface PeriodDefaults {
 }
 
 export function PeriodForm({ defaults, copyOptions }: { defaults: PeriodDefaults; copyOptions?: { id: string; name: string }[] }) {
-  const [state, action, pending] = useActionState(savePeriod, {});
+  const [state, action, pending] = useActionState(withToast(savePeriod), {});
   const v = { ...defaults, ...state.values } as Record<string, string | undefined>;
   return (
     <form key={state.values?._n} action={action} className="flex flex-col gap-4">
@@ -306,27 +302,17 @@ export function PeriodForm({ defaults, copyOptions }: { defaults: PeriodDefaults
 }
 
 export function DeletePeriodButton({ id, name }: { id: string; name: string }) {
-  const [state, action, pending] = useActionState(deletePeriod, {});
-  const [confirming, setConfirming] = useState(false);
-  if (!confirming) {
-    return (
-      <Button type="button" variant="outline" className="w-fit text-destructive" onClick={() => setConfirming(true)}>
-        <Trash2 aria-hidden /> Hapus periode
-      </Button>
-    );
-  }
+  const [state, action, pending] = useActionState(withToast(deletePeriod), {});
   return (
-    <form action={action} className="animate-enter flex flex-col gap-2 rounded-xl bg-status-alpa-soft p-3">
+    <form
+      action={action}
+      className="flex flex-col gap-2"
+      onSubmit={confirmSubmit({ title: `Hapus periode ${name}?`, description: "Periode beserta semua targetnya dihapus dan tidak bisa dikembalikan.", confirmLabel: "Hapus periode", destructive: true })}
+    >
       <input type="hidden" name="id" value={id} />
-      <p className="text-sm font-semibold text-status-alpa">Hapus periode {name} beserta semua targetnya?</p>
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" variant="destructive" disabled={pending}>
-          {pending ? "Menghapus…" : "Ya, hapus periode"}
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(false)}>
-          Batal
-        </Button>
-      </div>
+      <Button type="submit" variant="outline" className="w-fit text-destructive" disabled={pending}>
+        <Trash2 aria-hidden /> {pending ? "Menghapus…" : "Hapus periode"}
+      </Button>
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}
     </form>
   );
@@ -365,7 +351,7 @@ export interface TargetDefaults {
 
 export function TargetForm({ data, defaults, onDone }: { data: TargetFormData; defaults: TargetDefaults; onDone?: () => void }) {
   const [state, action, pending] = useActionState<KurikulumFormState, FormData>(async (prev, fd) => {
-    const res = await saveTarget(prev, fd);
+    const res = await withToast(saveTarget)(prev, fd);
     if (!res.error && defaults.id) onDone?.();
     return res;
   }, {});
@@ -563,7 +549,6 @@ function TargetFormInner({
 export function TargetRowEditor({ data, defaults, first, last, children }: { data: TargetFormData; defaults: TargetDefaults; first: boolean; last: boolean; children: React.ReactNode }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string>();
-  const [confirming, setConfirming] = useState(false);
   const [busy, start] = useTransition();
   const id = defaults.id!;
   const run = (fn: () => Promise<unknown>) => start(async () => void (await fn()));
@@ -581,34 +566,21 @@ export function TargetRowEditor({ data, defaults, first, last, children }: { dat
     for (const [k, val] of Object.entries(extra)) f.set(k, val);
     return f;
   };
-  if (confirming) {
-    return (
-      <div className="animate-enter flex flex-col gap-2 rounded-xl bg-status-alpa-soft p-3">
-        <div className="opacity-70">{children}</div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-status-alpa">Hapus target ini?</span>
-          <Button
-            type="button"
-            size="sm"
-            variant="destructive"
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                const res = await deleteTarget(fd({}));
-                setError(res.error);
-                setConfirming(false);
-              })
-            }
-          >
-            {busy ? "Menghapus…" : "Ya, hapus"}
-          </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(false)}>
-            Batal
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const remove = async () => {
+    const ok = await confirmDialog({ title: "Hapus target ini?", description: "Target dihapus dari periode dan tidak bisa dikembalikan.", confirmLabel: "Hapus target", destructive: true });
+    if (!ok) return;
+    run(async () => {
+      const res = await deleteTarget(fd({}));
+      setError(res.error);
+      notify(res.error ?? "Target dihapus.", res.error ? "error" : "success");
+    });
+  };
+  const move = (dir: "up" | "down") =>
+    run(async () => {
+      const res = await moveTarget(fd({ dir }));
+      setError(res.error);
+      notify(res.error ?? "Urutan target diubah.", res.error ? "error" : "success");
+    });
   return (
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
@@ -616,16 +588,16 @@ export function TargetRowEditor({ data, defaults, first, last, children }: { dat
         {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-0.5 print:hidden" aria-busy={busy}>
-        <Button type="button" size="icon-sm" variant="ghost" aria-label="Naikkan" disabled={first || busy} onClick={() => run(async () => setError((await moveTarget(fd({ dir: "up" }))).error))}>
+        <Button type="button" size="icon-sm" variant="ghost" aria-label="Naikkan" disabled={first || busy} onClick={() => move("up")}>
           <ArrowUp aria-hidden />
         </Button>
-        <Button type="button" size="icon-sm" variant="ghost" aria-label="Turunkan" disabled={last || busy} onClick={() => run(async () => setError((await moveTarget(fd({ dir: "down" }))).error))}>
+        <Button type="button" size="icon-sm" variant="ghost" aria-label="Turunkan" disabled={last || busy} onClick={() => move("down")}>
           <ArrowDown aria-hidden />
         </Button>
         <Button type="button" size="icon-sm" variant="ghost" aria-label="Ubah target" onClick={() => setEditing(true)}>
           <Pencil aria-hidden />
         </Button>
-        <Button type="button" size="icon-sm" variant="ghost" aria-label="Hapus target" className="text-destructive" disabled={busy} onClick={() => setConfirming(true)}>
+        <Button type="button" size="icon-sm" variant="ghost" aria-label="Hapus target" className="text-destructive" disabled={busy} onClick={() => void remove()}>
           <Trash2 aria-hidden />
         </Button>
       </div>

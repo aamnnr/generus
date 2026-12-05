@@ -1,6 +1,7 @@
 "use client";
 
 import { RequestKey } from "@/components/request-key";
+import { withToast } from "@/components/toast";
 import { useActionState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ export function AgendaForm({
   allowRepeat: boolean;
   submitLabel: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(withToast(action), {});
   const v = { ...defaults, ...(state.values as AgendaFormDefaults | undefined) };
   const str = (x: unknown) => (typeof x === "string" ? x : undefined);
   const selectedSegments = new Set((v.segments as string[] | undefined) ?? segments.map((s) => s.key));
