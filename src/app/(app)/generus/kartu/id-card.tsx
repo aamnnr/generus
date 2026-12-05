@@ -45,7 +45,10 @@ export function IdCard({ c }: { c: IdCardData }) {
       </header>
 
       <div className="idc-body">
-        <FitName name={c.name} />
+        {/* Selalu disediakan 2 baris agar semua kartu sama letaknya dan bagian bawah tidak terdorong. */}
+        <div className="idc-name-box">
+          <FitName name={c.name} />
+        </div>
         <div className="idc-meta">
           Kelompok {c.kelompok} · Desa {c.desa}
         </div>
