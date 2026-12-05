@@ -7,13 +7,12 @@ import { EmptyState, PageHeader, Pill } from "@/components/page-header";
 import { SegmentNav } from "@/components/segment-nav";
 import { buttonVariants } from "@/components/ui/button";
 import { listAgendas, lockDueAgendas, type AgendaListItem } from "@/lib/agenda";
-import { canReadGenerus, canWriteGenerus, getCurrentUser } from "@/lib/auth";
+import { canReadGenerus, canWriteGenerus, getCurrentUser, LEVEL_LABEL } from "@/lib/auth";
 import { formatDateLong, formatTime, utcToZoned, zoneLabel } from "@/lib/time";
 import { PageLoading } from "@/components/page-loading";
 
 export const metadata: Metadata = { title: "Agenda" };
 
-const LEVEL = { daerah: "Daerah", desa: "Desa", kelompok: "Kelompok" } as const;
 
 export default function AgendaPage({ searchParams }: PageProps<"/agenda">) {
   return (
@@ -84,14 +83,14 @@ async function AgendaList({ searchParams }: Pick<PageProps<"/agenda">, "searchPa
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className={`truncate font-semibold ${a.cancelledAt ? "text-muted-foreground line-through" : ""}`}>{a.title}</span>
                         <span className="truncate text-[13px] text-muted-foreground">
-                          {LEVEL[a.level]} {a.unitName}
+                          {LEVEL_LABEL[a.level]} {a.unitName}
                           {a.location ? ` · ${a.location}` : ""}
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
                         {ongoing && <Pill tone="ok">Berlangsung</Pill>}
                         {a.cancelledAt ? <Pill tone="danger">Batal</Pill> : a.lockedAt ? <Pill tone="muted">Terkunci</Pill> : null}
-                        <Pill>{LEVEL[a.level]}</Pill>
+                        <Pill>{LEVEL_LABEL[a.level]}</Pill>
                       </span>
                       <ChevronRight className="hidden size-5 shrink-0 text-muted-foreground sm:block" aria-hidden />
                     </Link>

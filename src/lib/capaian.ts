@@ -3,11 +3,9 @@ import { sql } from "drizzle-orm";
 import { withRls, type JwtClaims } from "@/db/rls";
 import { listPeriods, listTargets, type PeriodListItem, type TargetRow } from "@/lib/kurikulum";
 import type { CapaianStatus } from "@/lib/kurikulum-format";
+import { todayIso } from "@/lib/time";
 
-/** Tanggal hari ini di zona aplikasi (YYYY-MM-DD). */
-export function todayIso(): string {
-  return new Date().toLocaleDateString("en-CA", { timeZone: process.env.NEXT_PUBLIC_APP_TIMEZONE || "Asia/Jakarta" });
-}
+export { todayIso };
 
 /** Periode terbit yang sedang berjalan; bila tidak ada, periode terbit terakhir yang sudah dimulai. */
 export function pickActivePeriod(periods: PeriodListItem[], today = todayIso()): PeriodListItem | null {
@@ -240,6 +238,8 @@ export interface UnitNode {
 
 /** Unit beserta leluhurnya (untuk breadcrumb) dan anak langsungnya. Nama unit boleh dibaca semua akun. */
 export async function getUnitWithChildren(claims: JwtClaims, unitId: string): Promise<{ unit: UnitNode; ancestors: UnitNode[]; children: UnitNode[] } | null> {
+  // ?unit=… dari URL: id rusak akan membuat Postgres melempar error (500), anggap tidak ada.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(unitId)) return null;
   return withRls(claims, async (tx) => {
     const rows = await tx.execute<{ id: string; name: string; level: UnitNode["level"]; parent_id: string | null; rel: "self" | "anc" | "child" }>(sql`
       WITH me AS (SELECT path FROM units WHERE id = ${unitId})

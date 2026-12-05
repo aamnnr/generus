@@ -90,6 +90,11 @@ pnpm db:migrate
 pnpm resmi:migrate
 ```
 
+- Jadwal pg_cron (`scripts/db-cron.ts`: penguncian agenda + `generus-housekeeping` harian untuk
+  `rate_limits` & `idempotency_keys`) dijalankan ulang bila daftar job berubah: `pnpm db:cron` /
+  `pnpm resmi:cron`.
+- Identitas tampilan diatur `NEXT_PUBLIC_BRAND` (kosong/`generus` = Pantau Generus, `kliik` = KLIIK JM).
+  Project Vercel ini tidak perlu mengisinya.
 - `pnpm db:seed`, `db:seed:kurikulum`, `db:seed:presensi` hanya untuk server uji (semuanya menolak
   `APP_ENV=production`).
 
@@ -103,16 +108,13 @@ pnpm resmi:migrate
 - [ ] Pasang sebagai aplikasi (Add to Home Screen) di Android & iPhone.
 - [ ] Unduh Excel dari halaman Laporan (tanpa kolom capaian).
 
-## Aplikasi Android (generus-mobile)
+## Aplikasi Android (dihentikan)
 
-Aplikasi Android memakai database server yang sama. Setelah migrasi `0014_mobile_api` ikut
-diterapkan (`pnpm db:migrate` / `pnpm resmi:migrate` di atas sudah termasuk), pasang Edge Function
-untuk menu Akun:
+Aplikasi Android (generus-mobile) tidak dipakai lagi; fokus ke web PWA. Migrasi
+`0024_akses_presensi` menghapus RPC `public.mobile_*`. Bila Edge Function `admin-akun` pernah
+dipasang, hapus dari tiap project:
 
 ```bash
-supabase functions deploy admin-akun --project-ref <ref-project>
+supabase functions delete admin-akun --project-ref <ref-project>
 ```
-
-Kunci server untuk build APK diisi di `generus-mobile/secrets.properties` (URL + anon/publishable
-key saja). Flavor `uji` → server uji, `resmi` → server resmi. Lihat `generus-mobile/README.md`.
 

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Archive, ArchiveRestore } from "lucide-react";
 import { BackLink, PageHeader, Pill } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireCurriculumEditor } from "@/lib/auth";
 import { listMapelNames, listMateri } from "@/lib/kurikulum";
@@ -11,6 +10,7 @@ import { ASPEK_LABEL } from "@/lib/kurikulum-format";
 import { setMateriArchived } from "../../actions";
 import { MateriForm } from "../../forms";
 import { PageLoading } from "@/components/page-loading";
+import { InlineAction } from "@/components/inline-action";
 
 export const metadata: Metadata = { title: "Ubah materi" };
 
@@ -57,15 +57,13 @@ async function Detail({ params }: Pick<PageProps<"/kurikulum/materi/[id]">, "par
           <MateriForm defaults={m} mapelSuggestions={mapel} />
         </CardContent>
       </Card>
-      <form action={setMateriArchived} className="flex flex-col gap-1">
-        <input type="hidden" name="id" value={m.id} />
-        <input type="hidden" name="archived" value={m.archived ? "0" : "1"} />
-        <Button type="submit" variant="outline" className="w-fit">
+      <div className="flex flex-col gap-1">
+        <InlineAction action={setMateriArchived} fields={{ id: m.id, archived: m.archived ? "0" : "1" }} variant="outline" size="default">
           {m.archived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
           {m.archived ? "Kembalikan dari arsip" : "Arsipkan materi"}
-        </Button>
+        </InlineAction>
         {!m.archived && <p className="text-xs text-muted-foreground">Materi arsip tidak muncul di pilihan target baru, tetapi target lama tetap utuh.</p>}
-      </form>
+      </div>
     </>
   );
 }

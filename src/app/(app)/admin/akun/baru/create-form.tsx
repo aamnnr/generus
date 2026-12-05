@@ -1,5 +1,6 @@
 "use client";
 
+import { RequestKey } from "@/components/request-key";
 import { useActionState, useState } from "react";
 import Link from "@/components/app-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -37,6 +38,7 @@ function Form({ units, onReset }: { units: TreeUnit[]; onReset: () => void }) {
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      <RequestKey />
       <FormAlert error={state.error} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2 sm:col-span-2">

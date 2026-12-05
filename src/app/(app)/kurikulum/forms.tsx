@@ -30,6 +30,7 @@ import {
 } from "./actions";
 import { DateInput } from "@/components/ui/date-input";
 import { SuggestInput } from "@/components/ui/suggest-input";
+import { RequestKey } from "@/components/request-key";
 
 // ---------------------------------------------------------------------------
 // Bagian umum
@@ -167,6 +168,7 @@ export function MateriForm({ defaults, mapelSuggestions }: { defaults: MateriDef
   const [aspek, setAspek] = useState<Aspek>((v.aspek as Aspek) || "alim");
   return (
     <form key={state.values?._n} action={action} className="flex flex-col gap-4">
+      <RequestKey />
       <Status state={state} />
       {defaults.id && <input type="hidden" name="id" value={defaults.id} />}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -199,6 +201,7 @@ export function KitabForm({ defaults, onDone }: { defaults?: { id: string; title
   const v = { ...defaults, ...state.values } as Record<string, string | number | undefined>;
   return (
     <form key={String(state.values?._n ?? "")} action={action} className="flex flex-col gap-3">
+      <RequestKey />
       {defaults && <input type="hidden" name="id" value={defaults.id} />}
       <div className="grid gap-3 sm:grid-cols-[1fr_160px_120px_90px]">
         <Field label="Nama kitab / lintasan" htmlFor={`title-${defaults?.id ?? "baru"}`}>
@@ -266,6 +269,7 @@ export function PeriodForm({ defaults, copyOptions }: { defaults: PeriodDefaults
   const v = { ...defaults, ...state.values } as Record<string, string | undefined>;
   return (
     <form key={state.values?._n} action={action} className="flex flex-col gap-4">
+      <RequestKey />
       <Status state={state} />
       {defaults.id && <input type="hidden" name="id" value={defaults.id} />}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -427,6 +431,7 @@ function TargetFormInner({
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      <RequestKey />
       <Status state={state} />
       {defaults.id && <input type="hidden" name="id" value={defaults.id} />}
       <input type="hidden" name="periodId" value={data.periodId} />
@@ -611,10 +616,10 @@ export function TargetRowEditor({ data, defaults, first, last, children }: { dat
         {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-0.5 print:hidden" aria-busy={busy}>
-        <Button type="button" size="icon-sm" variant="ghost" aria-label="Naikkan" disabled={first || busy} onClick={() => run(() => moveTarget(fd({ dir: "up" })))}>
+        <Button type="button" size="icon-sm" variant="ghost" aria-label="Naikkan" disabled={first || busy} onClick={() => run(async () => setError((await moveTarget(fd({ dir: "up" }))).error))}>
           <ArrowUp aria-hidden />
         </Button>
-        <Button type="button" size="icon-sm" variant="ghost" aria-label="Turunkan" disabled={last || busy} onClick={() => run(() => moveTarget(fd({ dir: "down" })))}>
+        <Button type="button" size="icon-sm" variant="ghost" aria-label="Turunkan" disabled={last || busy} onClick={() => run(async () => setError((await moveTarget(fd({ dir: "down" }))).error))}>
           <ArrowDown aria-hidden />
         </Button>
         <Button type="button" size="icon-sm" variant="ghost" aria-label="Ubah target" onClick={() => setEditing(true)}>

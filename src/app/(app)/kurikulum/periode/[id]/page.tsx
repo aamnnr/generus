@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Send, Undo2 } from "lucide-react";
 import { BackLink, EmptyState, PageHeader } from "@/components/page-header";
 import { SegmentNav } from "@/components/segment-nav";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { canEditCurriculum, getCurrentUser } from "@/lib/auth";
 import {
@@ -22,6 +21,7 @@ import { setPublished } from "../../actions";
 import { AddTargetPanel, Collapsible, DeletePeriodButton, PeriodForm, TargetRowEditor, type TargetDefaults, type TargetFormData } from "../../forms";
 import { dateRange, PeriodPills, TargetContent, todayIso } from "../../shared";
 import { PageLoading } from "@/components/page-loading";
+import { InlineAction } from "@/components/inline-action";
 
 export const metadata: Metadata = { title: "Target periode" };
 
@@ -88,14 +88,15 @@ async function Periode({ params, searchParams }: PageProps<"/kurikulum/periode/[
         description={`Semester ${period.semester} · Waktu pembelajaran ${dateRange(period.startsOn, period.endsOn)}`}
         actions={
           editor && (
-            <form action={setPublished}>
-              <input type="hidden" name="id" value={period.id} />
-              <input type="hidden" name="publish" value={period.publishedAt ? "0" : "1"} />
-              <Button type="submit" variant={period.publishedAt ? "outline" : "default"}>
-                {period.publishedAt ? <Undo2 aria-hidden /> : <Send aria-hidden />}
-                {period.publishedAt ? "Kembalikan ke draf" : "Terbitkan"}
-              </Button>
-            </form>
+            <InlineAction
+              action={setPublished}
+              fields={{ id: period.id, publish: period.publishedAt ? "0" : "1" }}
+              variant={period.publishedAt ? "outline" : "default"}
+              size="default"
+            >
+              {period.publishedAt ? <Undo2 aria-hidden /> : <Send aria-hidden />}
+              {period.publishedAt ? "Kembalikan ke draf" : "Terbitkan"}
+            </InlineAction>
           )
         }
       />

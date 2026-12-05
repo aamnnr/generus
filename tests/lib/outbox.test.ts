@@ -92,4 +92,42 @@ describe("outbox presensi", () => {
     await Promise.all([flush(send), flush(send)]);
     expect(calls).toBe(1);
   });
+
+  it("status dasar (base) dari ketukan pertama dipertahankan sampai terkirim", async () => {
+    await enqueue([{ agendaId: A, generusId: "g1", status: "hadir", mode: "set", base: null }]);
+    await enqueue([{ agendaId: A, generusId: "g1", status: "izin", mode: "set", base: "hadir" }]);
+    let sent: unknown;
+    await flush(async (i) => ((sent = i.entries), { saved: 1 }));
+    expect(sent).toEqual([{ generusId: "g1", status: "izin", mode: "set", base: null }]);
+  });
+
+  it("konflik: ditandai, dasar diganti status server, Coba lagi menimpa", async () => {
+    await enqueue([{ agendaId: A, generusId: "g1", status: "hadir", mode: "set", base: null }]);
+    const res = await flush(async () => ({ saved: 0, rejected: [], conflicts: [{ generusId: "g1", status: "izin" as const }] }));
+    expect(res).toEqual({ sent: 0, rejected: 1, offline: false });
+    expect((await all())[0]).toMatchObject({ base: "izin", status: "hadir" });
+    expect((await all())[0].error).toMatch(/izin/);
+    await retryRejected();
+    let sent: unknown;
+    await flush(async (i) => ((sent = i.entries), { saved: 1 }));
+    expect(sent).toEqual([{ generusId: "g1", status: "hadir", mode: "set", base: "izin" }]);
+    expect(await all()).toEqual([]);
+  });
+
+  it("ketukan baru selama pengiriman memakai status yang baru tersimpan sebagai dasar", async () => {
+    await enqueue([{ agendaId: A, generusId: "g1", status: "hadir", mode: "set", base: null }]);
+    await flush(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      await enqueue([{ agendaId: A, generusId: "g1", status: "sakit", mode: "set", base: null }]);
+      return { saved: 1 };
+    });
+    expect((await all())[0]).toMatchObject({ status: "sakit", base: "hadir" });
+  });
+
+  it("antrian lama tanpa base dikirim tanpa base", async () => {
+    await enqueue([{ agendaId: A, generusId: "g1", status: "hadir" }]);
+    let sent: unknown;
+    await flush(async (i) => ((sent = i.entries), { saved: 1 }));
+    expect(sent).toEqual([{ generusId: "g1", status: "hadir", mode: "set" }]);
+  });
 });

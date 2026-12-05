@@ -463,3 +463,32 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_log_row_idx").on(t.tableName, t.rowId)],
 );
+
+// ---------------------------------------------------------------------------
+// Keamanan & keandalan (lihat docs/KEAMANAN.md)
+// ---------------------------------------------------------------------------
+
+/** Hitungan rate limit berjendela tetap (src/lib/rate-limit.ts). Hanya diakses koneksi server. */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    bucket: text("bucket").notNull(),
+    key: text("key").notNull(),
+    hits: integer("hits").notNull().default(0),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.bucket, t.key] }), index("rate_limits_window_idx").on(t.windowStart)],
+);
+
+/** Kunci kiriman form "buat" agar kiriman ulang otomatis tidak membuat data dobel (src/lib/action.ts). */
+export const idempotencyKeys = pgTable(
+  "idempotency_keys",
+  {
+    key: uuid("key").primaryKey(),
+    userId: uuid("user_id").notNull(),
+    scope: text("scope").notNull(),
+    result: jsonb("result"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("idempotency_keys_created_idx").on(t.createdAt)],
+);

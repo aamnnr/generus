@@ -1,12 +1,12 @@
 // Merek aplikasi. Dipilih saat build lewat NEXT_PUBLIC_BRAND:
-//   "kliik"   (bawaan) — KLIIK JM: navy #1A2189 + cyan #008CD7, logo dari klien (docs/brand/kliik-jm).
-//   "generus"           — desain lama (hijau tua + kuningan, logo masjid & bintang).
-// Kembali ke desain lama = set NEXT_PUBLIC_BRAND=generus lalu build/deploy ulang; tidak ada data yang berubah.
+//   "generus" (bawaan) — Pantau Generus: hijau tua + kuningan, logo masjid & bintang.
+//   "kliik"            — KLIIK JM: navy #1A2189 + cyan #008CD7, logo dari klien (docs/brand/kliik-jm).
+// Ganti merek = set NEXT_PUBLIC_BRAND lalu build/deploy ulang; tidak ada data yang berubah.
 // Token warna per merek ada di globals.css (`:root.brand-kliik`).
 
 export type Brand = "kliik" | "generus";
 
-export const BRAND: Brand = process.env.NEXT_PUBLIC_BRAND === "generus" ? "generus" : "kliik";
+export const BRAND: Brand = process.env.NEXT_PUBLIC_BRAND === "kliik" ? "kliik" : "generus";
 
 const BRANDS = {
   kliik: {

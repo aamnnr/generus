@@ -4,10 +4,9 @@ import { revalidatePath } from "next/cache";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { achievements, kitab, kitabProgress, targetDeliveries } from "@/db/schema";
-import { withRls } from "@/db/rls";
+import { ActionError, first, mutate } from "@/lib/action";
 import { requireGenerusWriter } from "@/lib/auth";
-import { todayIso } from "@/lib/capaian";
-import { dbErrorMessage } from "@/lib/db-error";
+import { todayIso } from "@/lib/time";
 import { formatPosition, parsePosition } from "@/lib/kurikulum-format";
 
 export interface CapaianState {
@@ -42,21 +41,20 @@ export async function saveAchievements(_prev: CapaianState, fd: FormData): Promi
   }
   if (set.length + clear.length === 0) return { error: "Tidak ada perubahan untuk disimpan." };
 
-  try {
-    await withRls(me.claims, async (tx) => {
-      if (set.length) {
-        await tx
-          .insert(achievements)
-          .values(set)
-          .onConflictDoUpdate({ target: [achievements.targetId, achievements.generusId], set: { status: sqlExcluded("status") } });
-      }
-      for (const c of clear) {
-        await tx.delete(achievements).where(and(eq(achievements.targetId, c.targetId), eq(achievements.generusId, c.generusId)));
-      }
-    });
-  } catch (err) {
-    return { error: dbErrorMessage(err) };
-  }
+  const res = await mutate(me.claims, async (tx) => {
+    if (set.length) {
+      await tx
+        .insert(achievements)
+        .values(set)
+        .onConflictDoUpdate({ target: [achievements.targetId, achievements.generusId], set: { status: sqlExcluded("status") } });
+    }
+    if (clear.length) {
+      // Satu DELETE untuk semua pasangan (bukan satu query per pasangan).
+      const pairs = sql.join(clear.map((c) => sql`(${c.targetId}::uuid, ${c.generusId}::uuid)`), sql`, `);
+      await tx.execute(sql`DELETE FROM achievements WHERE (target_id, generus_id) IN (VALUES ${pairs})`);
+    }
+  });
+  if (!res.ok) return { error: res.error };
   revalidatePath("/capaian", "layout");
   return { ok: `${set.length + clear.length} capaian disimpan.`, savedAt: Date.now() };
 }
@@ -75,25 +73,22 @@ export async function setDelivery(_prev: CapaianState, fd: FormData): Promise<Ca
     .safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const v = parsed.data;
-  try {
-    await withRls(me.claims, async (tx) => {
-      if (v.delivered === "0") {
-        await tx.delete(targetDeliveries).where(and(eq(targetDeliveries.targetId, v.targetId), eq(targetDeliveries.kelompokId, v.kelompokId)));
-        return;
-      }
-      const deliveredOn = v.deliveredOn ?? todayIso();
-      if (deliveredOn > todayIso()) throw new Error("future");
-      await tx
-        .insert(targetDeliveries)
-        .values({ targetId: v.targetId, kelompokId: v.kelompokId, deliveredOn, note: v.note || null })
-        .onConflictDoUpdate({
-          target: [targetDeliveries.targetId, targetDeliveries.kelompokId],
-          set: { deliveredOn, note: v.note || null },
-        });
-    });
-  } catch (err) {
-    return { error: err instanceof Error && err.message === "future" ? "Tanggal tidak boleh di masa depan." : dbErrorMessage(err) };
-  }
+  const deliveredOn = v.deliveredOn ?? todayIso();
+  if (v.delivered === "1" && deliveredOn > todayIso()) return { error: "Tanggal tidak boleh di masa depan." };
+  const res = await mutate(me.claims, async (tx) => {
+    if (v.delivered === "0") {
+      await tx.delete(targetDeliveries).where(and(eq(targetDeliveries.targetId, v.targetId), eq(targetDeliveries.kelompokId, v.kelompokId)));
+      return;
+    }
+    await tx
+      .insert(targetDeliveries)
+      .values({ targetId: v.targetId, kelompokId: v.kelompokId, deliveredOn, note: v.note || null })
+      .onConflictDoUpdate({
+        target: [targetDeliveries.targetId, targetDeliveries.kelompokId],
+        set: { deliveredOn, note: v.note || null },
+      });
+  });
+  if (!res.ok) return { error: res.error };
   revalidatePath("/capaian", "layout");
   return { ok: v.delivered === "1" ? "Ditandai sudah disampaikan." : "Tanda dibatalkan.", savedAt: Date.now() };
 }
@@ -113,26 +108,22 @@ export async function saveKitabProgress(_prev: CapaianState, fd: FormData): Prom
   const v = parsed.data;
   if (v.recordedOn > todayIso()) return { error: "Tanggal tidak boleh di masa depan." };
 
-  try {
-    const label = await withRls(me.claims, async (tx) => {
-      const [k] = await tx.select().from(kitab).where(eq(kitab.id, v.kitabId));
-      if (!k) throw new UserError("Kitab tidak ditemukan");
+  const res = await mutate(me.claims, async (tx) => {
+      const k = first(await tx.select().from(kitab).where(eq(kitab.id, v.kitabId)), "Kitab tidak ditemukan");
       const position = parsePosition(k.unit, v.position, k.total);
       if (position === null) {
-        throw new UserError(k.unit === "ayat" ? "Posisi tidak dikenali (mis. Al-Baqarah 253 atau 2:253)" : `Posisi harus angka 1–${k.total}`);
+        throw new ActionError(k.unit === "ayat" ? "Posisi tidak dikenali (mis. Al-Baqarah 253 atau 2:253)" : `Posisi harus angka 1–${k.total}`);
       }
       // Satu catatan per generus per tanggal: catatan ulang di hari yang sama menggantikan yang lama.
+      // Dua simpanan bersamaan untuk kitab & tanggal yang sama dijalankan bergiliran agar tidak dobel.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`kitab-progress:${k.id}:${v.recordedOn}`}))`);
       await tx
         .delete(kitabProgress)
         .where(and(eq(kitabProgress.kitabId, k.id), eq(kitabProgress.recordedOn, v.recordedOn), inArray(kitabProgress.generusId, v.generusIds)));
       await tx.insert(kitabProgress).values(v.generusIds.map((generusId) => ({ generusId, kitabId: k.id, position, recordedOn: v.recordedOn })));
       return formatPosition(k.unit, position);
-    });
-    revalidatePath("/capaian", "layout");
-    return { ok: `Posisi ${label} dicatat untuk ${v.generusIds.length} generus.`, savedAt: Date.now() };
-  } catch (err) {
-    return { error: err instanceof UserError ? err.message : dbErrorMessage(err) };
-  }
+  });
+  if (!res.ok) return { error: res.error };
+  revalidatePath("/capaian", "layout");
+  return { ok: `Posisi ${res.data} dicatat untuk ${v.generusIds.length} generus.`, savedAt: Date.now() };
 }
-
-class UserError extends Error {}

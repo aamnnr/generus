@@ -64,8 +64,18 @@ export async function listAgendas(
   });
 }
 
-/** Kunci agenda yang sudah lewat batas (idempoten). Pengaman bila jadwal pg_cron belum aktif. */
+let lastLockRun = 0;
+const LOCK_THROTTLE_MS = 60_000;
+
+/**
+ * Kunci agenda yang sudah lewat batas (idempoten). Pengaman bila cron
+ * (`pnpm db:cron`) belum jalan; dibatasi sekali per menit per proses agar
+ * tidak membebani setiap render & refresh 15 detik.
+ */
 export async function lockDueAgendas(claims: JwtClaims): Promise<void> {
+  const now = Date.now();
+  if (now - lastLockRun < LOCK_THROTTLE_MS) return;
+  lastLockRun = now;
   await withRls(claims, (tx) => tx.execute(sql`SELECT app.lock_due_agendas()`));
 }
 
@@ -257,13 +267,6 @@ export function sumSummaries(list: AttendanceSummary[]): AttendanceSummary {
     total += s.total;
     for (const k of Object.keys(counts) as (keyof typeof counts)[]) counts[k] += s.counts[k];
   }
-  return { total, counts, rate: total ? (counts.hadir + counts.terlambat) / total : 0 };
-}
-
-export function summarize(rows: Pick<RosterRow, "status">[]): AttendanceSummary {
-  const counts = { hadir: 0, terlambat: 0, izin: 0, sakit: 0, alpa: 0, belum: 0 };
-  for (const r of rows) counts[r.status ?? "belum"]++;
-  const total = rows.length;
   return { total, counts, rate: total ? (counts.hadir + counts.terlambat) / total : 0 };
 }
 

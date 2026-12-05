@@ -4,11 +4,11 @@ import { BackLink, PageHeader, Pill } from "@/components/page-header";
 import { initials } from "@/components/shell/nav";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAccount, listRoleUnitTree } from "@/lib/accounts";
 import { requireSuperadmin, roleLabel } from "@/lib/auth";
 import { removeRole, setActive } from "../actions";
+import { InlineAction } from "@/components/inline-action";
 import { AddRoleForm, ProfileForm, ResetPasswordForm } from "./forms";
 import { PageLoading } from "@/components/page-loading";
 
@@ -74,13 +74,9 @@ async function Detail({ params }: Pick<PageProps<"/admin/akun/[id]">, "params">)
                     {roleLabel(r)} · <span className="text-muted-foreground">{r.unitName}</span>
                   </span>
                   {!(isSelf && r.role === "superadmin") && (
-                    <form action={removeRole}>
-                      <input type="hidden" name="userId" value={account.id} />
-                      <input type="hidden" name="roleId" value={r.id} />
-                      <Button type="submit" variant="ghost" size="sm">
-                        Hapus
-                      </Button>
-                    </form>
+                    <InlineAction action={removeRole} fields={{ userId: account.id, roleId: r.id }}>
+                      Hapus
+                    </InlineAction>
                   )}
                 </li>
               ))}
@@ -99,13 +95,14 @@ async function Detail({ params }: Pick<PageProps<"/admin/akun/[id]">, "params">)
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <ResetPasswordForm id={account.id} email={account.email} />
-              <form action={setActive}>
-                <input type="hidden" name="id" value={account.id} />
-                <input type="hidden" name="active" value={String(!account.active)} />
-                <Button type="submit" variant={account.active ? "destructive" : "outline"}>
-                  {account.active ? "Nonaktifkan akun" : "Aktifkan kembali"}
-                </Button>
-              </form>
+              <InlineAction
+                action={setActive}
+                fields={{ id: account.id, active: String(!account.active) }}
+                variant={account.active ? "destructive" : "outline"}
+                size="default"
+              >
+                {account.active ? "Nonaktifkan akun" : "Aktifkan kembali"}
+              </InlineAction>
             </CardContent>
           </Card>
         )}

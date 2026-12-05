@@ -53,3 +53,8 @@ export function formatDateTime(d: Date, timeZone = APP_TIMEZONE): string {
 export function zoneLabel(timeZone = APP_TIMEZONE): string {
   return { "Asia/Jakarta": "WIB", "Asia/Pontianak": "WIB", "Asia/Makassar": "WITA", "Asia/Jayapura": "WIT" }[timeZone] ?? timeZone;
 }
+
+/** Tanggal hari ini di zona aplikasi (YYYY-MM-DD). Jangan pakai toISOString(): itu tanggal UTC. */
+export function todayIso(timeZone = APP_TIMEZONE): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone });
+}

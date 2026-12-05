@@ -3,6 +3,10 @@
 Panduan memindahkan Pantau Generus dari **Vercel + Supabase Cloud** ke **satu VPS** milik klien.
 Untuk server resmi/uji yang sekarang (Vercel), lihat [DEPLOY.md](DEPLOY.md).
 
+> **Catatan (Desember 2026):** aplikasi Android dan Edge Function `admin-akun` sudah dihentikan.
+> Abaikan langkah di bawah yang menyebut keduanya. VPS produksi KLIIK JM memakai repo terpisah
+> (`generus-vps`, login buatan sendiri) dan tidak mengikuti panduan ini.
+
 **Ringkasnya:** pakai **Supabase self-hosted (Docker) + Next.js (PM2) + Nginx** di satu VPS.
 Cara ini **tidak mengubah kode sama sekali**: database, aturan akses (RLS), login, aplikasi
 Android, dan Edge Function `admin-akun` tetap berjalan seperti di cloud.

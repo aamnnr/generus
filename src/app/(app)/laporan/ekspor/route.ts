@@ -3,6 +3,7 @@ import { getCurrentUser, LEVEL_LABEL } from "@/lib/auth";
 import { getRekapUnits, getUnitWithChildren, listPublishedPeriods } from "@/lib/capaian";
 import { currentMonth, getKehadiranUnits, getLaporanGenerus, getPeringatanAlpa, hadirRate, isMonth, laporanRootUnit, monthRange } from "@/lib/laporan";
 import { kurikulumEnabled } from "@/lib/features";
+import { formatWait, limits } from "@/lib/rate-limit";
 
 // Unduhan laporan bulanan (.xlsx): ringkasan per unit, rincian per generus, peringatan.
 
@@ -14,6 +15,13 @@ export async function GET(request: Request) {
   const me = await getCurrentUser();
   const root = laporanRootUnit(me);
   if (!root) return new Response("Anda tidak punya akses ke laporan.", { status: 403 });
+  const rl = await limits.exportExcel.hit(me.id);
+  if (!rl.allowed) {
+    return new Response(`Terlalu banyak unduhan. Coba lagi ${formatWait(rl.retryAfterSec)}.`, {
+      status: 429,
+      headers: { "Retry-After": String(rl.retryAfterSec) },
+    });
+  }
 
   const url = new URL(request.url);
   const month = isMonth(url.searchParams.get("bulan")) ? url.searchParams.get("bulan")! : currentMonth();

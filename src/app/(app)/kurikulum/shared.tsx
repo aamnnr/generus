@@ -1,6 +1,7 @@
 import { Pill } from "@/components/page-header";
 import { formatRange, juzLabel } from "@/lib/kurikulum-format";
 import type { PeriodListItem, TargetRow } from "@/lib/kurikulum";
+import { todayIso } from "@/lib/time";
 
 const fmt = (iso: string, withYear: boolean) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
@@ -11,10 +12,7 @@ export function dateRange(startsOn: string, endsOn: string): string {
   return `${fmt(startsOn, !sameYear)} – ${fmt(endsOn, true)}`;
 }
 
-/** Tanggal hari ini (zona aplikasi) sebagai YYYY-MM-DD. */
-export function todayIso(): string {
-  return new Date().toLocaleDateString("en-CA", { timeZone: process.env.NEXT_PUBLIC_APP_TIMEZONE || "Asia/Jakarta" });
-}
+export { todayIso };
 
 export function PeriodPills({ p, today }: { p: PeriodListItem; today: string }) {
   return (

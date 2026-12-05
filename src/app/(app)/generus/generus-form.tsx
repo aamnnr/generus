@@ -1,5 +1,6 @@
 "use client";
 
+import { RequestKey } from "@/components/request-key";
 import { useActionState, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ export function GenerusForm({
   const v: Record<string, string | null | undefined> = { ...defaults, ...state.values };
   return (
     <form key={state.values?._n} action={formAction} className="flex flex-col gap-4">
+      <RequestKey />
       {state.error && (
         <Alert variant="destructive">
           <AlertDescription>{state.error}</AlertDescription>

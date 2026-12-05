@@ -25,11 +25,12 @@ import {
   type RosterRow,
 } from "@/lib/agenda";
 import { targetLabel } from "@/lib/agenda-target";
-import { requireGenerusReader } from "@/lib/auth";
+import { requireGenerusReader, LEVEL_LABEL } from "@/lib/auth";
 import { listJenjang } from "@/lib/generus";
 import { formatDateLong, formatDateTime, formatTime, zoneLabel } from "@/lib/time";
 import { AttendanceChecklist } from "./checklist";
 import { removeScanner } from "../actions";
+import { InlineAction } from "@/components/inline-action";
 import { AddScannerForm, CancelForm, LockForm } from "./manage-forms";
 import { PageLoading } from "@/components/page-loading";
 import { QueryForm } from "@/components/query-form";
@@ -38,7 +39,6 @@ import { LiveRefresh } from "./live-refresh";
 
 export const metadata: Metadata = { title: "Agenda" };
 
-const LEVEL = { daerah: "Daerah", desa: "Desa", kelompok: "Kelompok" } as const;
 const SEARCH_LIMIT = 50;
 
 const NOTICE: Record<string, string> = {
@@ -103,7 +103,7 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/agenda/[id]">, 
         <div className="flex flex-wrap items-center gap-2">
           <h1 className={`text-2xl font-bold md:text-[26px] ${a.cancelledAt ? "line-through text-muted-foreground" : ""}`}>{a.title}</h1>
           <Badge variant="outline">
-            {LEVEL[a.level]} {a.unitName}
+            {LEVEL_LABEL[a.level]} {a.unitName}
           </Badge>
           {a.cancelledAt && <Badge variant="destructive">Dibatalkan</Badge>}
           {a.lockedAt && <Badge variant="secondary">Presensi terkunci</Badge>}
@@ -207,13 +207,9 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/agenda/[id]">, 
                   {scanners.map((s) => (
                     <li key={s.userId} className="flex items-center justify-between gap-2">
                       <span className={s.expiresAt < now ? "text-muted-foreground line-through" : ""}>{s.name}</span>
-                      <form action={removeScanner}>
-                        <input type="hidden" name="agendaId" value={a.id} />
-                        <input type="hidden" name="userId" value={s.userId} />
-                        <Button type="submit" variant="ghost" size="xs">
-                          Cabut
-                        </Button>
-                      </form>
+                      <InlineAction action={removeScanner} fields={{ agendaId: a.id, userId: s.userId }} size="xs">
+                        Cabut
+                      </InlineAction>
                     </li>
                   ))}
                 </ul>

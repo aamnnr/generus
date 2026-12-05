@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-export function PasswordForm() {
+export function PasswordForm({ requireCurrent }: { requireCurrent: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(changePassword, {});
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -15,6 +15,12 @@ export function PasswordForm() {
         <Alert variant="destructive">
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
+      )}
+      {requireCurrent && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="current">Password lama</Label>
+          <PasswordInput id="current" name="current" autoComplete="current-password" required />
+        </div>
       )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Password baru</Label>

@@ -16,22 +16,26 @@ export default function PasswordPage() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Suspense>
-          <ForcedNotice />
+          <Form />
         </Suspense>
-        <PasswordForm />
       </CardContent>
     </Card>
   );
 }
 
-async function ForcedNotice() {
+async function Form() {
   const user = await getCurrentUser({ allowPasswordChange: true });
-  if (!user.mustChangePassword) return null;
   return (
-    <Alert>
-      <AlertDescription>
-        Anda masuk dengan password sementara. Silakan buat password baru sebelum melanjutkan.
-      </AlertDescription>
-    </Alert>
+    <>
+      {user.mustChangePassword && (
+        <Alert>
+          <AlertDescription>
+            Anda masuk dengan password sementara. Silakan buat password baru sebelum melanjutkan.
+          </AlertDescription>
+        </Alert>
+      )}
+      {/* Password lama diminta kecuali saat wajib ganti password sementara. */}
+      <PasswordForm requireCurrent={!user.mustChangePassword} />
+    </>
   );
 }

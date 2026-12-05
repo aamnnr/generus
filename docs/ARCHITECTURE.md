@@ -136,21 +136,25 @@ Tidak disimpan per baris; dihitung: generus `aktif` yang `kelompok.path <@ agend
 - **Sesi**: `src/proxy.ts` memperbarui cookie sesi di setiap request dan mengalihkan pengunjung tanpa sesi ke `/login`. Kode lain hanya **membaca** cookie (`createSupabaseServer()`), kecuali aksi login/logout/ganti password (`{ writeCookies: true }`). Menulis cookie di tengah Server Action biasa memicu `InvariantError` di Next 16.
 - **Data Access Layer**: `src/lib/auth.ts`. `getSession()` memverifikasi JWT (`auth.getClaims()`), `getCurrentUser()` memuat profil + peran, `requireSuperadmin()` untuk halaman/aksi admin. Setiap Server Action memeriksa ulang sesinya sendiri.
 - **Query atas nama user**: `withRls(claims, tx => …)` di `src/db/rls.ts` menjalankan transaksi dengan `SET LOCAL ROLE authenticated` + klaim JWT, sehingga kebijakan RLS berlaku sama seperti lewat PostgREST.
-- **Operasi Auth admin** (buat akun, reset password, blokir) memakai service role key, hanya setelah `requireSuperadmin()`. Menonaktifkan akun = `profiles.active = false` (RLS) **dan** ban di Supabase Auth (tidak bisa login).
+- **Operasi Auth admin** (buat akun, reset password, blokir) memakai service role key, hanya setelah `requireSuperadmin()`. Menonaktifkan akun = `profiles.active = false` (RLS) **dan** ban di Supabase Auth (tidak bisa login). Menonaktifkan akun dan reset password juga **mencabut semua sesi** akun itu (`revokeSessions` di `src/lib/supabase/server.ts`).
+- **Ganti password** wajib menyertakan password lama (kecuali penggantian wajib pertama kali), lalu sesi di perangkat lain dikeluarkan.
 - **Cache Components**: semua bagian yang membaca sesi berada di dalam `<Suspense>`; `getSession()` memanggil `connection()` karena klien auth Supabase memakai `Date.now()`.
+- Aplikasi Android (generus-mobile) dihentikan; fokus ke web PWA. RPC `public.mobile_*` dihapus di `drizzle/0024_akses_presensi.sql`.
 
-## 4b-2. Aplikasi Android (generus-mobile)
+## 4b-2. Pengaman Server Action
 
-- Proyek terpisah `../generus-mobile` (Kotlin + Jetpack Compose), memakai **project Supabase yang sama**: Supabase Auth + PostgREST langsung, tanpa backend baru. RLS & trigger tetap pengaman utama.
-- Query gabungan yang di PWA ada di `src/lib/*.ts` disediakan sebagai RPC `public.mobile_*` (SECURITY INVOKER) di `drizzle/0014_mobile_api.sql`; dites di `tests/db/mobile-api.test.ts`. Hasil yang bisa > 1.000 baris dikembalikan sebagai satu jsonb (batas baris PostgREST). **Mengubah logika query di `src/lib/*.ts` → periksa juga padanannya di migrasi ini.**
-- Operasi Auth admin (buat akun, reset password, blokir) lewat Edge Function `supabase/functions/admin-akun` (memegang service role key; pemanggil dicek superadmin via `mobile_is_superadmin()`).
-- Antrian presensi di Room + WorkManager (bisa terkirim walau aplikasi ditutup); scan memakai roster `token_hash` yang sama.
+- **Helper**: `src/lib/action.ts` — `mutate(claims, fn)` menjalankan `withRls` dan mengubah galat jadi `{ ok:false, error }` berbahasa Indonesia; `ActionError` untuk pesan yang boleh tampil ke pengguna; `first()` untuk "tidak ditemukan".
+- **Idempotensi**: Next 16 (`useOffline`) mengirim ulang Server Action yang gagal jaringan. Form pembuat data memuat `<RequestKey />` (UUID per form); `once()` mencatat kunci di tabel `idempotency_keys` dalam transaksi yang sama, sehingga kiriman ulang tidak membuat data ganda. Kunci dibersihkan setelah 7 hari oleh `app.housekeeping()`.
+- **Batas laju** (`src/lib/rate-limit.ts`): tabel UNLOGGED `rate_limits` dengan UPSERT atomik (aman di banyak instance serverless). Login dihitung per IP, per akun+IP, dan total per akun — hanya percobaan gagal; juga ganti password, impor/ekspor Excel, unduh roster, dan aksi admin akun. Tabel ini tertutup untuk `anon`/`authenticated` (PostgREST).
+- **Balapan**: impor Excel, urutan target, dan progres kitab memakai `pg_advisory_xact_lock` agar dua simpanan bersamaan dijalankan bergiliran.
+- **CSRF**: Server Action Next membandingkan `Origin` dengan host; cookie sesi `SameSite=Lax`. Route GET (ekspor) tidak mengubah data.
 
 ## 4c. Antrian presensi (Fase 2, sudah berjalan)
 
 - `src/lib/offline/outbox.ts`: tabel `outbox` di IndexedDB (Dexie), kunci `agenda:generus` sehingga ketukan terakhir menimpa yang lama.
 - Checklist menulis ke antrian lalu memanggil `requestSync()`; `src/components/outbox-sync.tsx` (dipasang di layout) mengirim antrian saat dimuat, saat `online`, saat diminta, dan tiap 20 detik bila masih ada antrian.
-- Server melakukan upsert per (agenda, generus) → pengiriman ulang aman. Item hanya dihapus bila server membalas jelas (`saved`); item yang ditolak (RLS/batas waktu) ditandai dan bisa dicoba lagi atau dibuang.
+- Server melakukan upsert per (agenda, generus) → pengiriman ulang aman. Item hanya dihapus bila server membalas jelas (`saved`); item yang ditolak (RLS/batas waktu) ditandai dan bisa dicoba lagi atau dibuang. Satu baris yang ditolak tidak menggagalkan baris lain dalam batch.
+- Checklist mengirim `base` (status yang dilihat saat mengetuk). Bila status di server sudah diubah orang lain sejak itu, server membalas `conflicts` dan item ditandai bentrok, bukan menimpa diam-diam.
 - Scan QR di Fase 3 memakai antrian yang sama, ditambah unduhan roster (§5).
 
 ## 5. Alur Presensi Offline (scan QR)

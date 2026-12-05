@@ -1,5 +1,6 @@
 "use client";
 
+import { RequestKey } from "@/components/request-key";
 import { useActionState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export function AgendaForm({
 
   return (
     <form key={str(state.values?._n)} action={formAction} className="flex flex-col gap-5">
+      <RequestKey />
       {state.error && (
         <Alert variant="destructive">
           <AlertDescription>{state.error}</AlertDescription>

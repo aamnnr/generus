@@ -5,21 +5,16 @@ import { redirect } from "next/navigation";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { curriculumPeriods, kitab, materi, periodTargets } from "@/db/schema";
-import { withRls, type RlsTx } from "@/db/rls";
+import { type RlsTx } from "@/db/rls";
+import { ActionError, first, mutate, once, requestKey } from "@/lib/action";
 import { requireCurriculumEditor } from "@/lib/auth";
-import { dbErrorMessage } from "@/lib/db-error";
+import { formUuid, formValues } from "@/lib/form";
 import { ASPEK_ORDER, parsePosition } from "@/lib/kurikulum-format";
 
 export interface KurikulumFormState {
   error?: string;
   ok?: string;
   values?: Record<string, string>;
-}
-
-function formValues(fd: FormData): Record<string, string> {
-  const out: Record<string, string> = { _n: crypto.randomUUID() };
-  for (const [k, v] of fd) if (typeof v === "string") out[k] = v;
-  return out;
 }
 
 const fail = (fd: FormData, error: string): KurikulumFormState => ({ error, values: formValues(fd) });
@@ -61,14 +56,14 @@ export async function savePeriod(_prev: KurikulumFormState, fd: FormData): Promi
   if (!parsed.success) return fail(fd, parsed.error.issues[0].message);
   const { id, copyFrom, ...v } = parsed.data;
 
-  let newId: string;
-  try {
-    newId = await withRls(me.claims, async (tx) => {
-      if (id) {
-        await tx.update(curriculumPeriods).set(v).where(eq(curriculumPeriods.id, id));
-        return id;
-      }
-      const [row] = await tx.insert(curriculumPeriods).values({ ...v, createdBy: me.id }).returning({ id: curriculumPeriods.id });
+  const res = await mutate(me.claims, async (tx) => {
+    if (id) {
+      first(await tx.update(curriculumPeriods).set(v).where(eq(curriculumPeriods.id, id)).returning({ id: curriculumPeriods.id }));
+      return id;
+    }
+    // Kiriman ulang otomatis tidak membuat periode (dan salinan targetnya) dua kali.
+    const created = await once(tx, requestKey(fd), "kurikulum.periode", async () => {
+      const row = first(await tx.insert(curriculumPeriods).values({ ...v, createdBy: me.id }).returning({ id: curriculumPeriods.id }));
       if (copyFrom) {
         await tx.execute(sql`
           INSERT INTO period_targets (period_id, jenjang_id, kategori_id, gender, sort_order, aspek, mapel,
@@ -77,37 +72,42 @@ export async function savePeriod(_prev: KurikulumFormState, fd: FormData): Promi
             materi_id, kitab_id, range_from, range_to, note, strategy, optional
           FROM period_targets WHERE period_id = ${copyFrom}`);
       }
-      return row.id;
+      return row;
     });
-  } catch (err) {
-    return fail(fd, dbErrorMessage(err));
-  }
+    return created.id;
+  });
+  if (!res.ok) return fail(fd, res.error);
   revalidateKurikulum();
   if (id) return { ok: "Periode disimpan." };
-  redirect(`/kurikulum/periode/${newId}`);
+  redirect(`/kurikulum/periode/${res.data}`);
 }
 
-export async function setPublished(fd: FormData): Promise<void> {
+export async function setPublished(_prev: KurikulumFormState, fd: FormData): Promise<KurikulumFormState> {
   const me = await requireCurriculumEditor();
-  const id = z.string().uuid().parse(fd.get("id"));
+  const id = formUuid(fd, "id");
+  if (!id) return { error: "Periode tidak valid." };
   const publish = fd.get("publish") === "1";
-  await withRls(me.claims, (tx) =>
-    tx
-      .update(curriculumPeriods)
-      .set({ publishedAt: publish ? new Date() : null })
-      .where(eq(curriculumPeriods.id, id)),
+  const res = await mutate(me.claims, async (tx) =>
+    first(
+      await tx
+        .update(curriculumPeriods)
+        .set({ publishedAt: publish ? new Date() : null })
+        .where(eq(curriculumPeriods.id, id))
+        .returning({ id: curriculumPeriods.id }),
+    ),
   );
+  if (!res.ok) return { error: res.error };
   revalidateKurikulum();
+  return { ok: publish ? "Periode diterbitkan." : "Periode dikembalikan ke draf." };
 }
 
 export async function deletePeriod(_prev: KurikulumFormState, fd: FormData): Promise<KurikulumFormState> {
   const me = await requireCurriculumEditor();
-  const id = z.string().uuid().parse(fd.get("id"));
-  try {
-    await withRls(me.claims, (tx) => tx.delete(curriculumPeriods).where(eq(curriculumPeriods.id, id)));
-  } catch (err) {
-    const msg = dbErrorMessage(err);
-    return { error: msg.startsWith("Data masih dipakai") ? "Tidak bisa dihapus: sudah ada capaian yang diisi untuk periode ini." : msg };
+  const id = formUuid(fd, "id");
+  if (!id) return { error: "Periode tidak valid." };
+  const res = await mutate(me.claims, (tx) => tx.delete(curriculumPeriods).where(eq(curriculumPeriods.id, id)));
+  if (!res.ok) {
+    return { error: res.error.startsWith("Data masih dipakai") ? "Tidak bisa dihapus: sudah ada capaian yang diisi untuk periode ini." : res.error };
   }
   revalidateKurikulum();
   redirect("/kurikulum");
@@ -147,7 +147,12 @@ const targetSchema = z.object({
     .transform((v) => v === "on"),
 });
 
+const lockTargetOrder = (tx: RlsTx, periodId: string, jenjangId: string) =>
+  tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`target-sort:${periodId}:${jenjangId}`}))`);
+
 async function nextSort(tx: RlsTx, periodId: string, jenjangId: string): Promise<number> {
+  // Dua target ditambahkan bersamaan tidak boleh mendapat urutan yang sama.
+  await lockTargetOrder(tx, periodId, jenjangId);
   const [{ n }] = await tx
     .select({ n: sql<number>`coalesce(max(${periodTargets.sortOrder}) + 1, 0)::int` })
     .from(periodTargets)
@@ -161,18 +166,17 @@ export async function saveTarget(_prev: KurikulumFormState, fd: FormData): Promi
   if (!parsed.success) return fail(fd, parsed.error.issues[0].message);
   const v = parsed.data;
 
-  try {
-    await withRls(me.claims, async (tx) => {
+  const save = async (tx: RlsTx) => {
       let materiId: string | null = null;
       let kitabId: string | null = null;
       let rangeFrom: number | null = null;
       let rangeTo: number | null = null;
 
       if (v.kind === "materi") {
-        if (!v.materiId) throw new UserError("Pilih materi dari pustaka");
+        if (!v.materiId) throw new ActionError("Pilih materi dari pustaka");
         materiId = v.materiId;
       } else if (v.kind === "baru") {
-        if (!v.title || v.title.length < 2) throw new UserError("Isi judul materi baru");
+        if (!v.title || v.title.length < 2) throw new ActionError("Isi judul materi baru");
         const [m] = await tx
           .insert(materi)
           .values({
@@ -188,15 +192,15 @@ export async function saveTarget(_prev: KurikulumFormState, fd: FormData): Promi
           .returning({ id: materi.id });
         materiId = m.id;
       } else {
-        if (!v.kitabId) throw new UserError("Pilih kitab");
+        if (!v.kitabId) throw new ActionError("Pilih kitab");
         const [k] = await tx.select().from(kitab).where(eq(kitab.id, v.kitabId));
-        if (!k) throw new UserError("Kitab tidak ditemukan");
+        if (!k) throw new ActionError("Kitab tidak ditemukan");
         const hint = k.unit === "ayat" ? "mis. Al-Baqarah 253 atau 2:253" : `angka 1–${k.total}`;
         rangeFrom = parsePosition(k.unit, v.from ?? "", k.total);
         rangeTo = parsePosition(k.unit, v.to ?? "", k.total);
-        if (rangeFrom === null) throw new UserError(`Posisi awal tidak dikenali (${hint})`);
-        if (rangeTo === null) throw new UserError(`Posisi akhir tidak dikenali (${hint})`);
-        if (rangeTo < rangeFrom) throw new UserError("Posisi akhir harus setelah posisi awal");
+        if (rangeFrom === null) throw new ActionError(`Posisi awal tidak dikenali (${hint})`);
+        if (rangeTo === null) throw new ActionError(`Posisi akhir tidak dikenali (${hint})`);
+        if (rangeTo < rangeFrom) throw new ActionError("Posisi akhir harus setelah posisi awal");
         kitabId = k.id;
       }
 
@@ -216,14 +220,15 @@ export async function saveTarget(_prev: KurikulumFormState, fd: FormData): Promi
         optional: v.optional,
       };
       if (v.id) {
-        await tx.update(periodTargets).set(row).where(eq(periodTargets.id, v.id));
+        first(await tx.update(periodTargets).set(row).where(eq(periodTargets.id, v.id)).returning({ id: periodTargets.id }));
       } else {
         await tx.insert(periodTargets).values({ ...row, sortOrder: await nextSort(tx, v.periodId, v.jenjangId) });
       }
-    });
-  } catch (err) {
-    return fail(fd, err instanceof UserError ? err.message : dbErrorMessage(err));
-  }
+      return true;
+  };
+  // Target baru (termasuk materi baru di dalamnya) tidak dibuat dua kali oleh kiriman ulang otomatis.
+  const res = await mutate(me.claims, (tx) => (v.id ? save(tx) : once(tx, requestKey(fd), "kurikulum.target", () => save(tx))));
+  if (!res.ok) return fail(fd, res.error);
   revalidateKurikulum();
   return { ok: v.id ? "Target disimpan." : "Target ditambahkan.", values: v.id ? undefined : keepForNext(fd) };
 }
@@ -239,29 +244,27 @@ function keepForNext(fd: FormData): Record<string, string> {
   return out;
 }
 
-class UserError extends Error {}
-
 export async function deleteTarget(fd: FormData): Promise<{ error?: string }> {
   const me = await requireCurriculumEditor();
-  const id = z.string().uuid().parse(fd.get("id"));
-  try {
-    await withRls(me.claims, (tx) => tx.delete(periodTargets).where(eq(periodTargets.id, id)));
-  } catch (err) {
-    const msg = dbErrorMessage(err);
-    return { error: msg.startsWith("Data masih dipakai") ? "Tidak bisa dihapus: sudah ada capaian untuk target ini." : msg };
+  const id = formUuid(fd, "id");
+  if (!id) return { error: "Target tidak valid." };
+  const res = await mutate(me.claims, (tx) => tx.delete(periodTargets).where(eq(periodTargets.id, id)));
+  if (!res.ok) {
+    return { error: res.error.startsWith("Data masih dipakai") ? "Tidak bisa dihapus: sudah ada capaian untuk target ini." : res.error };
   }
   revalidateKurikulum();
   return {};
 }
 
 /** Geser target naik/turun di dalam aspeknya. */
-export async function moveTarget(fd: FormData): Promise<void> {
+export async function moveTarget(fd: FormData): Promise<{ error?: string }> {
   const me = await requireCurriculumEditor();
-  const id = z.string().uuid().parse(fd.get("id"));
+  const id = formUuid(fd, "id");
+  if (!id) return { error: "Target tidak valid." };
   const dir = fd.get("dir") === "up" ? -1 : 1;
-  await withRls(me.claims, async (tx) => {
-    const [t] = await tx.select().from(periodTargets).where(eq(periodTargets.id, id));
-    if (!t) return;
+  const res = await mutate(me.claims, async (tx) => {
+    const t = first(await tx.select().from(periodTargets).where(eq(periodTargets.id, id)), "Target tidak ditemukan.");
+    await lockTargetOrder(tx, t.periodId, t.jenjangId);
     const rows = (
       await tx
         .select({ id: periodTargets.id, aspek: periodTargets.aspek, sortOrder: periodTargets.sortOrder, createdAt: periodTargets.createdAt })
@@ -277,11 +280,17 @@ export async function moveTarget(fd: FormData): Promise<void> {
     const j = i + dir;
     if (j < 0 || j >= rows.length || rows[j].aspek !== rows[i].aspek) return;
     [rows[i], rows[j]] = [rows[j], rows[i]];
-    for (const [n, r] of rows.entries()) {
-      if (r.sortOrder !== n) await tx.update(periodTargets).set({ sortOrder: n }).where(eq(periodTargets.id, r.id));
+    // Satu UPDATE untuk semua baris yang urutannya berubah (bukan satu query per baris).
+    const changed = rows.flatMap((r, n) => (r.sortOrder !== n ? [sql`(${r.id}::uuid, ${n}::int)`] : []));
+    if (changed.length) {
+      await tx.execute(sql`
+        UPDATE period_targets t SET sort_order = v.n
+        FROM (VALUES ${sql.join(changed, sql`, `)}) AS v(id, n) WHERE t.id = v.id`);
     }
   });
+  if (!res.ok) return { error: res.error };
   revalidateKurikulum();
+  return {};
 }
 
 // ---------------------------------------------------------------------------
@@ -305,23 +314,18 @@ export async function saveMateri(_prev: KurikulumFormState, fd: FormData): Promi
   const parsed = materiSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return fail(fd, parsed.error.issues[0].message);
   const { id, ...v } = parsed.data;
-  try {
-    await withRls(me.claims, (tx) =>
-      id ? tx.update(materi).set(v).where(eq(materi.id, id)) : tx.insert(materi).values(v),
-    );
-  } catch (err) {
-    return fail(fd, dbErrorMessage(err));
-  }
+  const res = await mutate(me.claims, async (tx) => {
+    if (id) first(await tx.update(materi).set(v).where(eq(materi.id, id)).returning({ id: materi.id }));
+    else await once(tx, requestKey(fd), "kurikulum.materi", async () => first(await tx.insert(materi).values(v).returning({ id: materi.id })));
+  });
+  if (!res.ok) return fail(fd, res.error);
   revalidateKurikulum();
   if (id) return { ok: "Materi disimpan." };
   redirect("/kurikulum/materi");
 }
 
-export async function setMateriArchived(fd: FormData): Promise<void> {
-  const me = await requireCurriculumEditor();
-  const id = z.string().uuid().parse(fd.get("id"));
-  await withRls(me.claims, (tx) => tx.update(materi).set({ archived: fd.get("archived") === "1" }).where(eq(materi.id, id)));
-  revalidateKurikulum();
+export async function setMateriArchived(_prev: KurikulumFormState, fd: FormData): Promise<KurikulumFormState> {
+  return setArchived(fd, "materi");
 }
 
 const kitabSchema = z.object({
@@ -337,26 +341,35 @@ export async function saveKitab(_prev: KurikulumFormState, fd: FormData): Promis
   const parsed = kitabSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return fail(fd, parsed.error.issues[0].message);
   const { id, ...v } = parsed.data;
-  try {
-    await withRls(me.claims, async (tx) => {
-      if (!id) return tx.insert(kitab).values(v);
+  const res = await mutate(me.claims, async (tx) => {
+      if (!id) return once(tx, requestKey(fd), "kurikulum.kitab", async () => first(await tx.insert(kitab).values(v).returning({ id: kitab.id })));
       const [{ maxTo }] = await tx
         .select({ maxTo: sql<number>`coalesce(max(${periodTargets.rangeTo}), 0)::int` })
         .from(periodTargets)
         .where(eq(periodTargets.kitabId, id));
-      if (v.total < maxTo) throw new UserError(`Jumlah tidak boleh kurang dari ${maxTo} (sudah dipakai di target)`);
-      return tx.update(kitab).set(v).where(eq(kitab.id, id));
-    });
-  } catch (err) {
-    return fail(fd, err instanceof UserError ? err.message : dbErrorMessage(err));
-  }
+      if (v.total < maxTo) throw new ActionError(`Jumlah tidak boleh kurang dari ${maxTo} (sudah dipakai di target)`);
+      return first(await tx.update(kitab).set(v).where(eq(kitab.id, id)).returning({ id: kitab.id }));
+  });
+  if (!res.ok) return fail(fd, res.error);
   revalidateKurikulum();
   return { ok: id ? "Kitab disimpan." : "Kitab ditambahkan.", values: id ? undefined : { _n: crypto.randomUUID() } };
 }
 
-export async function setKitabArchived(fd: FormData): Promise<void> {
+export async function setKitabArchived(_prev: KurikulumFormState, fd: FormData): Promise<KurikulumFormState> {
+  return setArchived(fd, "kitab");
+}
+
+async function setArchived(fd: FormData, what: "materi" | "kitab"): Promise<KurikulumFormState> {
   const me = await requireCurriculumEditor();
-  const id = z.string().uuid().parse(fd.get("id"));
-  await withRls(me.claims, (tx) => tx.update(kitab).set({ archived: fd.get("archived") === "1" }).where(eq(kitab.id, id)));
+  const id = formUuid(fd, "id");
+  if (!id) return { error: "Data tidak valid." };
+  const archived = fd.get("archived") === "1";
+  const res = await mutate(me.claims, async (tx) =>
+    what === "materi"
+      ? first(await tx.update(materi).set({ archived }).where(eq(materi.id, id)).returning({ id: materi.id }))
+      : first(await tx.update(kitab).set({ archived }).where(eq(kitab.id, id)).returning({ id: kitab.id })),
+  );
+  if (!res.ok) return { error: res.error };
   revalidateKurikulum();
+  return { ok: archived ? "Diarsipkan." : "Dikembalikan dari arsip." };
 }

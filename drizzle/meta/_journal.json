@@ -162,6 +162,20 @@
       "when": 1794649425059,
       "tag": "0022_caberawit_balita",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796475989075,
+      "tag": "0023_keamanan",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796476017458,
+      "tag": "0024_akses_presensi",
+      "breakpoints": true
     }
   ]
 }

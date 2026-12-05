@@ -71,6 +71,8 @@ export function AttendanceChecklist({ agendaId, rows, showGroup }: { agendaId: s
 
   const record = async (entries: { generusId: string; status: Status }[]) => {
     if (entries.length === 0) return;
+    // Status yang terakhir diketahui dari server (lihat OutboxItem.base).
+    const known = new Map(rows.map((r) => [r.generusId, local[r.generusId] ?? r.status]));
     // Tampilkan pilihan seketika; dilepas 30 detik kemudian (data server sudah menyusul).
     setLocal((prev) => ({ ...prev, ...Object.fromEntries(entries.map((e) => [e.generusId, e.status])) }));
     for (const e of entries) {
@@ -87,7 +89,7 @@ export function AttendanceChecklist({ agendaId, rows, showGroup }: { agendaId: s
         }, 30_000),
       );
     }
-    await enqueue(entries.map((e) => ({ ...e, agendaId })));
+    await enqueue(entries.map((e) => ({ ...e, agendaId, mode: "set" as const, base: known.get(e.generusId) ?? null })));
     requestSync();
   };
 

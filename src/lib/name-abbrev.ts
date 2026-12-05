@@ -1,7 +1,7 @@
 /**
  * Bentuk nama dari utuh hingga paling singkat, untuk nama yang tidak muat di kartu:
  * kata terakhir, lalu kata sebelumnya, disingkat menjadi huruf awal kapital + titik.
- * Kata pertama tidak pernah disingkat. Sama dengan nameVariants di aplikasi Android.
+ * Kata pertama tidak pernah disingkat.
  *
  * "Muhammad Abdurrahman Al-Fatih Nur" → … "Muhammad Abdurrahman Al-Fatih N." →
  * "Muhammad Abdurrahman A. N." → "Muhammad A. A. N."

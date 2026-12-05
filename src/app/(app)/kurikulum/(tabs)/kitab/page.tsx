@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Pill } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireCurriculumEditor } from "@/lib/auth";
 import { listKitab } from "@/lib/kurikulum";
 import { formatPosition, KITAB_UNIT_LABEL } from "@/lib/kurikulum-format";
 import { setKitabArchived } from "@/app/(app)/kurikulum/actions";
 import { KitabEditToggle, KitabForm } from "@/app/(app)/kurikulum/forms";
+import { InlineAction } from "@/components/inline-action";
 
 export const metadata: Metadata = { title: "Kitab" };
 
@@ -39,13 +39,9 @@ async function KitabList() {
                 <span className="text-sm text-muted-foreground">
                   {KITAB_UNIT_LABEL[k.unit]} · {k.unit === "ayat" ? `${formatPosition("ayat", 1)} s.d. ${formatPosition("ayat", k.total)}` : `1–${k.total}`}
                 </span>
-                <form action={setKitabArchived}>
-                  <input type="hidden" name="id" value={k.id} />
-                  <input type="hidden" name="archived" value={k.archived ? "0" : "1"} />
-                  <Button type="submit" size="xs" variant="ghost" className="-ml-2 text-muted-foreground">
-                    {k.archived ? "Kembalikan dari arsip" : "Arsipkan"}
-                  </Button>
-                </form>
+                <InlineAction action={setKitabArchived} fields={{ id: k.id, archived: k.archived ? "0" : "1" }} size="xs">
+                  {k.archived ? "Kembalikan dari arsip" : "Arsipkan"}
+                </InlineAction>
               </div>
             </KitabEditToggle>
           </li>

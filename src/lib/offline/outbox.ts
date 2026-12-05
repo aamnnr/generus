@@ -15,6 +15,13 @@ export interface OutboxItem {
   generusId: string;
   status: AttendanceStatus;
   mode?: OutboxMode;
+  /**
+   * Khusus "set": status di server yang dilihat perangkat saat pertama mengetuk
+   * (null = belum tercatat). Server hanya menimpa bila status di sana masih sama,
+   * sehingga ketukan offline yang lama tidak menimpa perubahan petugas lain.
+   * Tidak ada (undefined) pada data antrian lama: server menimpa tanpa cek.
+   */
+  base?: AttendanceStatus | null;
   /** ms epoch; dipakai untuk tidak menghapus ketukan yang lebih baru dari yang terkirim. */
   updatedAt: number;
   attempts: number;
@@ -73,17 +80,36 @@ export function offlineDb(): OfflineDb {
 
 export const outboxKey = (agendaId: string, generusId: string) => `${agendaId}:${generusId}`;
 
-export async function enqueue(entries: { agendaId: string; generusId: string; status: AttendanceStatus; mode?: OutboxMode }[]) {
+export async function enqueue(
+  entries: { agendaId: string; generusId: string; status: AttendanceStatus; mode?: OutboxMode; base?: AttendanceStatus | null }[],
+) {
   const now = Date.now();
-  await offlineDb().outbox.bulkPut(
-    entries.map((e) => ({ ...e, key: outboxKey(e.agendaId, e.generusId), updatedAt: now, attempts: 0 })),
-  );
+  const table = offlineDb().outbox;
+  await table.db.transaction("rw", table, async () => {
+    const keys = entries.map((e) => outboxKey(e.agendaId, e.generusId));
+    const existing = await table.bulkGet(keys);
+    await table.bulkPut(
+      entries.map((e, i) => {
+        const prev = existing[i];
+        // Ketukan ulang sebelum terkirim: pertahankan status dasar dari ketukan pertama.
+        const base = prev && prev.base !== undefined ? prev.base : e.base;
+        return { ...e, ...(base !== undefined && { base }), key: keys[i], updatedAt: now, attempts: 0 };
+      }),
+    );
+  });
 }
 
 export type Sender = (input: {
   agendaId: string;
-  entries: { generusId: string; status: AttendanceStatus; mode: OutboxMode }[];
-}) => Promise<{ error?: string; saved?: number }>;
+  entries: { generusId: string; status: AttendanceStatus; mode: OutboxMode; base?: AttendanceStatus | null }[];
+}) => Promise<{
+  error?: string;
+  saved?: number;
+  rejected?: string[];
+  rejectedReason?: string;
+  /** Sudah diubah orang lain sejak perangkat ini melihatnya; `status` = status di server sekarang. */
+  conflicts?: { generusId: string; status: AttendanceStatus | null }[];
+}>;
 
 export interface FlushResult {
   sent: number;
@@ -119,7 +145,15 @@ async function doFlush(send: Sender): Promise<FlushResult> {
       const batch = items.slice(i, i + BATCH);
       let res: Awaited<ReturnType<Sender>>;
       try {
-        res = await send({ agendaId, entries: batch.map((b) => ({ generusId: b.generusId, status: b.status, mode: b.mode ?? "set" })) });
+        res = await send({
+          agendaId,
+          entries: batch.map((b) => ({
+            generusId: b.generusId,
+            status: b.status,
+            mode: b.mode ?? "set",
+            ...(b.base !== undefined && { base: b.base }),
+          })),
+        });
         // Hanya respons yang jelas (saved berupa angka, atau error dari server) yang
         // dianggap final. Respons lain diperlakukan seperti gagal jaringan.
         if (!res || (typeof res.saved !== "number" && typeof res.error !== "string")) throw new Error("Respons tidak dikenal");
@@ -129,16 +163,38 @@ async function doFlush(send: Sender): Promise<FlushResult> {
         result.offline = true;
         return result;
       }
+      // Server menolak per baris: hanya baris itu yang ditandai, sisanya dianggap terkirim.
+      const rejectedIds = new Set(res.error ? batch.map((b) => b.generusId) : (res.rejected ?? []));
+      const reason = res.error ?? res.rejectedReason ?? "Ditolak server";
+      const conflicts = new Map(res.error ? [] : (res.conflicts ?? []).map((c) => [c.generusId, c.status] as const));
       await table.db.transaction("rw", table, async () => {
         for (const b of batch) {
           const latest = await table.get(b.key);
-          if (!latest || latest.updatedAt !== b.updatedAt) continue; // ada ketukan baru; kirim di putaran berikut
-          if (res.error) await table.put({ ...latest, attempts: latest.attempts + 1, error: res.error });
-          else await table.delete(b.key);
+          if (!latest) continue;
+          if (latest.updatedAt !== b.updatedAt) {
+            // Ada ketukan baru selama pengiriman; kirim di putaran berikut. Bila yang lama sudah
+            // tersimpan, status server kini = status itu, jadi jadikan dasar ketukan baru.
+            const stored = !rejectedIds.has(b.generusId) && !conflicts.has(b.generusId);
+            if (stored && b.mode !== "scan" && b.mode !== "search" && latest.base !== undefined) {
+              await table.put({ ...latest, base: b.status });
+            }
+            continue;
+          }
+          if (rejectedIds.has(b.generusId)) await table.put({ ...latest, attempts: latest.attempts + 1, error: reason });
+          else if (conflicts.has(b.generusId)) {
+            // "Coba lagi" menimpa status server yang sekarang (sudah dilihat pengguna).
+            const now = conflicts.get(b.generusId) ?? null;
+            await table.put({
+              ...latest,
+              base: now,
+              attempts: latest.attempts + 1,
+              error: `Sudah diubah petugas lain menjadi ${now ?? "kosong"}. Pilih "Coba lagi" untuk tetap memakai pilihan Anda.`,
+            });
+          } else await table.delete(b.key);
         }
       });
-      if (res.error) result.rejected += batch.length;
-      else result.sent += batch.length;
+      result.rejected += rejectedIds.size + conflicts.size;
+      result.sent += batch.length - rejectedIds.size - conflicts.size;
     }
   }
   return result;
