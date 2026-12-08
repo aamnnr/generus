@@ -158,7 +158,7 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/generus/[id]">,
                 <CardTitle>Status keanggotaan</CardTitle>
                 <CardDescription>
                   {g.status === "aktif"
-                    ? "Tandai bila generus menikah atau pindah ke luar daerah."
+                    ? "Tandai bila generus merantau, menikah, atau pindah ke luar daerah."
                     : `${STATUS_LABEL[g.status]} sejak ${g.statusDate ? formatDate(g.statusDate) : "-"}${g.statusNote ? ` — ${g.statusNote}` : ""}.`}
                 </CardDescription>
               </CardHeader>
@@ -220,7 +220,7 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/generus/[id]">,
               <CardHeader>
                 <CardTitle>Hapus data</CardTitle>
                 <CardDescription>
-                  Hanya untuk data yang salah input. Untuk generus yang menikah atau pindah, ubah statusnya.
+                  Hanya untuk data yang salah input. Untuk generus yang merantau, menikah, atau pindah, ubah statusnya.
                 </CardDescription>
               </CardHeader>
               <CardContent>

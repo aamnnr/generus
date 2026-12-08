@@ -66,6 +66,23 @@ describe("validateRows", () => {
     });
   });
 
+  it("kolom Status opsional: kosong = aktif, Merantau diterima, nilai lain ditolak", () => {
+    const H = [...HEADER, "Status"];
+    const r = validateRows(
+      [
+        H,
+        [1, "A Satu", "L", 40616, "Sukamaju 2", "Pra Remaja", null, null, null, null, null, null],
+        [2, "B Dua", "L", 40616, "Sukamaju 2", "Pra Remaja", null, null, null, null, null, " merantau "],
+        [3, "C Tiga", "L", 40616, "Sukamaju 2", "Pra Remaja", null, null, null, null, null, "Sekolah"],
+      ],
+      ctx,
+    );
+    expect(r.rows[0].data).toMatchObject({ status: "aktif", statusDate: null });
+    expect(r.rows[1].data?.status).toBe("merantau");
+    expect(r.rows[1].data?.statusDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(r.rows[2]).toMatchObject({ status: "error", message: expect.stringContaining("Merantau") });
+  });
+
   it("kelompok boleh ditulis tanpa desa bila namanya unik", () => {
     expect(run([1, "A B", "L", 40616, "Sukamaju 2", "Pra Remaja"]).rows[0].data?.kelompokId).toBe("k-s2");
     expect(run([1, "A B", "L", 40616, "Inti", "Pra Remaja"]).rows[0].message).toMatch(/beberapa desa/);

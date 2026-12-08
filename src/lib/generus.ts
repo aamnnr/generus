@@ -14,10 +14,11 @@ import { withRls, type JwtClaims } from "@/db/rls";
 // Query data generus. Semua lewat RLS, jadi hasilnya otomatis sebatas
 // lingkup user yang memanggil.
 
-export type GenerusStatus = "aktif" | "pindah_sambung" | "menikah";
+export type GenerusStatus = "aktif" | "merantau" | "pindah_sambung" | "menikah";
 
 export const STATUS_LABEL: Record<GenerusStatus, string> = {
   aktif: "Aktif",
+  merantau: "Merantau",
   pindah_sambung: "Pindah Sambung",
   menikah: "Menikah",
 };

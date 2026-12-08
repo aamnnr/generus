@@ -203,6 +203,22 @@ describe("sasaran agenda", () => {
     await db.query(`UPDATE generus SET status_date = current_date - 30 WHERE id = $1`, [g["a1-nikah"]]);
     expect(await targets(a)).not.toContain("a1-nikah");
   });
+  it("generus merantau (diimport dengan status merantau) tidak masuk sasaran, QR nonaktif; aktif kembali masuk", async () => {
+    const id = (
+      await db.query<{ id: string }>(
+        `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id, status, status_date)
+         VALUES ($1, 'a1-rantau', 'L', '2012-01-01', $2, 'merantau', current_date - 1) RETURNING id`,
+        [unit.kelA1, j.pra],
+      )
+    ).rows[0].id;
+    const qr = await db.query<{ qr_active: boolean }>(`SELECT qr_active FROM generus WHERE id = $1`, [id]);
+    expect(qr.rows[0].qr_active).toBe(false);
+    const a = await addAgenda(unit.kelA1);
+    expect(await targets(a)).not.toContain("a1-rantau");
+    await db.query(`UPDATE generus SET status = 'aktif', status_date = current_date - 1 WHERE id = $1`, [id]);
+    expect(await targets(a)).toContain("a1-rantau");
+    await db.query(`DELETE FROM generus WHERE id = $1`, [id]); // jangan ganggu tes berikutnya
+  });
 });
 
 describe("hak isi presensi", () => {

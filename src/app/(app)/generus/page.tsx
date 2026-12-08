@@ -34,7 +34,7 @@ const filterSchema = z.object({
   q: z.string().max(80).optional().catch(undefined),
   unit: z.string().uuid().optional().catch(undefined),
   jenjang: z.enum(Object.keys(JENJANG_FILTERS) as [keyof typeof JENJANG_FILTERS]).optional().catch(undefined),
-  status: z.enum(["aktif", "pindah_sambung", "menikah", "semua"]).optional().catch(undefined),
+  status: z.enum(["aktif", "merantau", "pindah_sambung", "menikah", "semua"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).optional().catch(undefined),
 });
 

@@ -82,7 +82,7 @@ export async function updateGenerus(_prev: GenerusFormState, formData: FormData)
 
 const statusSchema = z.object({
   id: z.string().uuid(),
-  status: z.enum(["aktif", "pindah_sambung", "menikah"]),
+  status: z.enum(["aktif", "merantau", "pindah_sambung", "menikah"]),
   statusDate: isoDate.refine((v) => v <= todayIso(), "Tanggal tidak boleh di masa depan"),
   statusNote: optionalText(300),
 });

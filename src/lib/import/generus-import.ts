@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import { todayIso } from "@/lib/time";
 
 // Membaca & memvalidasi file template (templates/Template_Data_Generus.xlsx).
 // Murni (tanpa DB) supaya bisa dites; konteks lingkup user diberikan pemanggil.
@@ -25,6 +26,9 @@ export interface GenerusInsert {
   guardianName: string | null;
   guardianPhone: string | null;
   notes: string | null;
+  /** Kolom "Status" opsional; kosong = aktif. Selain aktif, tanggal status = hari import. */
+  status: "aktif" | "merantau" | "pindah_sambung" | "menikah";
+  statusDate: string | null;
 }
 
 export interface ImportRow {
@@ -55,6 +59,7 @@ const COLUMNS = {
   guardianName: ["nama orang tua/wali", "orang tua/wali", "nama wali"],
   guardianPhone: ["no. hp orang tua/wali", "no hp orang tua/wali", "no. hp", "no hp"],
   notes: ["catatan"],
+  status: ["status", "status generus", "status keanggotaan"],
 } as const;
 type Column = keyof typeof COLUMNS;
 const REQUIRED: Column[] = ["name", "gender", "birthDate", "kelompok", "jenjang"];
@@ -106,6 +111,16 @@ function parseGender(v: unknown): "L" | "P" | undefined {
   if (["p", "pr", "perempuan", "wanita"].includes(s)) return "P";
   return undefined;
 }
+
+const STATUS_VALUES: Record<string, GenerusInsert["status"]> = {
+  "": "aktif",
+  aktif: "aktif",
+  merantau: "merantau",
+  rantau: "merantau",
+  "pindah sambung": "pindah_sambung",
+  pindah_sambung: "pindah_sambung",
+  menikah: "menikah",
+};
 
 function buildKelompokIndex(kelompok: ImportContext["kelompok"]) {
   const strip = (s: string) => norm(s).replace(/^(desa|kelompok)\s+/, "");
@@ -218,6 +233,12 @@ export function validateRows(sheetRows: unknown[][], ctx: ImportContext): Import
       continue;
     }
 
+    const status = STATUS_VALUES[norm(get("status"))];
+    if (!status) {
+      rows.push(fail("Status harus kosong, Aktif, Merantau, Pindah Sambung, atau Menikah"));
+      continue;
+    }
+
     const key = duplicateKey(kelompokId, nameRaw, birthDate);
     if (ctx.existingKeys.has(key)) {
       rows.push({ ...base, status: "duplikat", message: "Sudah terdaftar di kelompok ini; dilewati" });
@@ -243,6 +264,8 @@ export function validateRows(sheetRows: unknown[][], ctx: ImportContext): Import
         guardianName: text(get("guardianName"), 120),
         guardianPhone,
         notes: text(get("notes"), 500),
+        status,
+        statusDate: status === "aktif" ? null : todayIso(),
       },
     });
   }

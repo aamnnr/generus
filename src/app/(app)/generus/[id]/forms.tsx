@@ -28,7 +28,7 @@ const todayLocal = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-/** Tandai Menikah / Pindah Sambung. */
+/** Tandai Merantau / Menikah / Pindah Sambung. */
 export function StatusForm({ id }: { id: string }) {
   const [state, action, pending] = useActionState(withToast(changeStatus), {});
   const [today] = useState(todayLocal);
@@ -52,6 +52,7 @@ export function StatusForm({ id }: { id: string }) {
             <NativeSelectOption value="" disabled>
               Pilih
             </NativeSelectOption>
+            <NativeSelectOption value="merantau">Merantau (sementara di luar daerah)</NativeSelectOption>
             <NativeSelectOption value="menikah">Menikah</NativeSelectOption>
             <NativeSelectOption value="pindah_sambung">Pindah Sambung (keluar daerah)</NativeSelectOption>
           </NativeSelect>
@@ -62,7 +63,7 @@ export function StatusForm({ id }: { id: string }) {
         </div>
         <div className="flex flex-col gap-2 sm:col-span-2">
           <Label htmlFor="statusNote">Keterangan (opsional)</Label>
-          <Input id="statusNote" name="statusNote" defaultValue={state.values?.statusNote ?? ""} placeholder="mis. pindah ke Daerah X" />
+          <Input id="statusNote" name="statusNote" defaultValue={state.values?.statusNote ?? ""} placeholder="mis. kerja di Jakarta / pindah ke Daerah X" />
         </div>
       </div>
       <Button type="submit" variant="outline" disabled={pending} className="w-fit">

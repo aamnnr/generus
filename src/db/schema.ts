@@ -125,7 +125,7 @@ export const jenjangKategori = pgTable(
 // ---------------------------------------------------------------------------
 
 export const gender = pgEnum("gender", ["L", "P"]);
-export const generusStatus = pgEnum("generus_status", ["aktif", "pindah_sambung", "menikah"]);
+export const generusStatus = pgEnum("generus_status", ["aktif", "pindah_sambung", "menikah", "merantau"]);
 
 export const generus = pgTable(
   "generus",

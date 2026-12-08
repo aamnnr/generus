@@ -1,0 +1,1 @@
+ALTER TYPE "public"."generus_status" ADD VALUE 'merantau';
