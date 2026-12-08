@@ -13,7 +13,7 @@ export default function PeriodeBaruPage() {
   return (
     <>
       <BackLink href="/kurikulum">Kembali ke kurikulum</BackLink>
-      <PageHeader title="Buat periode" description="Periode baru dimulai sebagai draf; kelompok baru melihatnya setelah diterbitkan." />
+      <PageHeader art="kurikulum" title="Buat periode" description="Periode baru dimulai sebagai draf; kelompok baru melihatnya setelah diterbitkan." />
       <Card className="max-w-3xl">
         <CardContent>
           <Suspense fallback={<PageLoading />}>

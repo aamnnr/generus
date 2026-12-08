@@ -25,7 +25,7 @@ export default function KenaikanPage({ searchParams }: PageProps<"/generus/kenai
   return (
     <>
       <BackLink href="/generus">Kembali ke daftar generus</BackLink>
-      <PageHeader title="Kenaikan jenjang" description="Lakukan di awal tahun ajaran. Generus yang disarankan sudah dicentang; periksa lalu simpan." />
+      <PageHeader art="kenaikan" title="Kenaikan jenjang" description="Lakukan di awal tahun ajaran. Generus yang disarankan sudah dicentang; periksa lalu simpan." />
       <Suspense fallback={<PageLoading />}>
         <Kenaikan searchParams={searchParams} />
       </Suspense>

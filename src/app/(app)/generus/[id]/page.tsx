@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import Link from "@/components/app-link";
 import { BackLink, PageHeader, Pill } from "@/components/page-header";
 import { initials } from "@/components/shell/nav";
+import { ART_TONE } from "@/components/illustration";
+import { isKliik } from "@/lib/brand";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
@@ -68,16 +70,30 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/generus/[id]">,
   return (
     <>
       <FlashToast message={sp.pesan === "dibuat" ? "Generus ditambahkan." : null} />
-      <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-bold text-secondary-foreground md:size-16">
-          {initials(g.name)}
-        </span>
+      {isKliik ? (
+        <div className="flex items-center gap-4">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-bold text-secondary-foreground md:size-16">
+            {initials(g.name)}
+          </span>
+          <PageHeader
+            title={g.name}
+            badges={<Pill tone={g.status === "aktif" ? "ok" : "muted"}>{STATUS_LABEL[g.status]}</Pill>}
+            description={`${jenjangLabel(g.jenjang, g.kategori)} · ${ageOn(g.birthDate)} tahun · Kelompok ${g.kelompok}, Desa ${g.desa}`}
+          />
+        </div>
+      ) : (
         <PageHeader
+          art="generus"
+          lead={
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-[18px] border-[3px] border-white bg-card font-heading text-lg font-extrabold shadow-card md:size-[72px] md:text-2xl" style={{ color: ART_TONE[g.gender === "L" ? "generus" : "wilayah"].line }}>
+              {initials(g.name)}
+            </span>
+          }
           title={g.name}
           badges={<Pill tone={g.status === "aktif" ? "ok" : "muted"}>{STATUS_LABEL[g.status]}</Pill>}
           description={`${jenjangLabel(g.jenjang, g.kategori)} · ${ageOn(g.birthDate)} tahun · Kelompok ${g.kelompok}, Desa ${g.desa}`}
         />
-      </div>
+      )}
 
       <StickyColumns className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>

@@ -15,7 +15,7 @@ export default function BaruPage() {
   return (
     <>
       <BackLink href="/generus">Kembali ke daftar generus</BackLink>
-      <PageHeader title="Tambah generus" />
+      <PageHeader art="generus" title="Tambah generus" />
       <Card className="max-w-3xl">
         <CardContent>
           <Suspense fallback={<PageLoading />}>

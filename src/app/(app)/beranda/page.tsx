@@ -17,6 +17,9 @@ import type { PeriodListItem } from "@/lib/kurikulum";
 import { dateRange } from "../kurikulum/shared";
 import { formatDateLong, formatDateTime, formatTime, zoneLabel } from "@/lib/time";
 import { kurikulumEnabled } from "@/lib/features";
+import { isKliik } from "@/lib/brand";
+import { APP_TIMEZONE } from "@/lib/time";
+import { BerandaIlustrasi, capaianLines, type MenuCard } from "./beranda-ilustrasi";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -47,7 +50,8 @@ async function Beranda({ searchParams }: Pick<PageProps<"/beranda">, "searchPara
             LEFT JOIN generus g ON g.jenjang_id = j.id AND g.status = 'aktif'
             GROUP BY j.id, j.name, j.sort_order
             ORDER BY j.sort_order`);
-          return { total: rows.reduce((t, r) => t + r.n, 0), perJenjang: rows.map((r) => ({ name: r.name, n: r.n })) };
+          const [m] = await tx.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM generus WHERE status = 'merantau'`);
+          return { total: rows.reduce((t, r) => t + r.n, 0), merantau: m?.n ?? 0, perJenjang: rows.map((r) => ({ name: r.name, n: r.n })) };
         })
       : Promise.resolve(null),
   ]);
@@ -66,9 +70,75 @@ async function Beranda({ searchParams }: Pick<PageProps<"/beranda">, "searchPara
   if (writer) tiles.push({ href: "/generus/kartu", label: "Kartu QR", icon: IdCard });
   else if (reader) tiles.push({ href: "/agenda", label: "Agenda", icon: CalendarDays });
 
+  const flash = <FlashToast message={params.status === "password-diganti" ? "Password berhasil diganti." : null} param="status" />;
+
+  if (!isKliik) {
+    const n = (v: number) => v.toLocaleString("id-ID");
+    const month = new Date().toLocaleDateString("id-ID", { timeZone: APP_TIMEZONE, month: "long", year: "numeric" });
+    const rate = summary?.month.rate == null ? null : Math.round(summary.month.rate * 100);
+    const cards: MenuCard[] = [];
+    if (reader && summary)
+      cards.push({
+        href: hero ? `/agenda/${hero.id}` : "/agenda",
+        title: "Presensi",
+        kind: "presensi",
+        lines: [`Agenda bulan ini: ${summary.month.agendas}`, `Rata-rata hadir: ${rate === null ? "—" : `${rate}%`}`, `Belum dikunci: ${summary.month.agendas - summary.month.locked}`],
+      });
+    if (tiles.some((t) => t.label === "Scan QR"))
+      cards.push({
+        href: tiles.find((t) => t.label === "Scan QR")!.href,
+        title: "Scan QR",
+        kind: "scan",
+        lines: [scanTasks.length ? `Tugas scan: ${scanTasks.length}` : hero?.ongoing ? "Agenda sedang berlangsung" : "Pilih agenda dulu", "Kamera HP / tablet", "Tetap jalan saat sinyal putus"],
+      });
+    if (counts)
+      cards.push({
+        href: "/generus",
+        title: "Generus",
+        kind: "generus",
+        lines: [`Aktif: ${n(counts.total)}`, `Merantau: ${n(counts.merantau)}`, ...[...counts.perJenjang].sort((a, b) => b.n - a.n).slice(0, 1).map((j) => `Terbanyak ${j.name}: ${n(j.n)}`)],
+      });
+    if (writer) cards.push({ href: "/generus/kartu", title: "Kartu QR", kind: "kartu", lines: ["Cetak per kelompok", "Ukuran 54 × 85,6 mm", "Terbit ulang dari detail generus"] });
+    if (reader && summary)
+      cards.push({ href: "/laporan", title: "Laporan", kind: "laporan", lines: [`Periode ${month}`, `Alpa 3× beruntun: ${summary.month.alpaStreak}`, "Unduh Excel"] });
+    if (period && (reader || rekapRootUnit(user)))
+      cards.push({ href: reader ? `/capaian?periode=${period.id}` : `/capaian/rekap?periode=${period.id}`, title: "Capaian", kind: "capaian", lines: capaianLines(period, rekap ?? null) });
+    if (kurikulumEnabled())
+      cards.push({
+        href: period ? `/kurikulum/periode/${period.id}` : "/kurikulum",
+        title: "Kurikulum",
+        kind: "kurikulum",
+        lines: period ? [`Target periode: ${period.targetCount}`, dateRange(period.startsOn, period.endsOn), "Materi & kitab"] : ["Target periode", "Pustaka materi", "Kitab"],
+      });
+    if (reader && summary)
+      cards.push({
+        href: "/agenda",
+        title: "Agenda",
+        kind: "agenda",
+        lines: [`Mendatang: ${summary.upcoming.length}${summary.upcoming.length === 5 ? "+" : ""}`, hero?.ongoing ? "Berlangsung: 1" : "Tidak ada yang berlangsung", `Bulan ini: ${summary.month.agendas}`],
+      });
+    const primary = user.roles[0];
+    return (
+      <>
+        {flash}
+        <BerandaIlustrasi
+          name={user.name}
+          roleText={primary ? `${roleLabel(primary)} · ${primary.unitName}` : "Belum punya peran"}
+          hero={hero}
+          writer={writer}
+          reader={reader}
+          summary={summary}
+          cards={cards}
+          scanTasks={scanTasks}
+          promotion={isPromotionSeason(new Date())}
+        />
+      </>
+    );
+  }
+
   return (
     <>
-      <FlashToast message={params.status === "password-diganti" ? "Password berhasil diganti." : null} param="status" />
+      {flash}
 
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col">

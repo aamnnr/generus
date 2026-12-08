@@ -1,5 +1,6 @@
 // Merek aplikasi. Dipilih saat build lewat NEXT_PUBLIC_BRAND:
-//   "generus" (bawaan) — Pantau Generus: hijau tua + kuningan, logo masjid & bintang.
+//   "generus" (bawaan) — Pantau Generus, desain ilustrasi: kertas hangat, terakota #B4441F,
+//                        kartu pastel berilustrasi per menu (src/components/illustration.tsx).
 //   "kliik"            — KLIIK JM: navy #1A2189 + cyan #008CD7, logo dari klien (docs/brand/kliik-jm).
 // Ganti merek = set NEXT_PUBLIC_BRAND lalu build/deploy ulang; tidak ada data yang berubah.
 // Token warna per merek ada di globals.css (`:root.brand-kliik`).
@@ -18,7 +19,7 @@ const BRANDS = {
   generus: {
     name: "Generus",
     fullName: "Pantau Generus",
-    color: "#1A4A39",
+    color: "#B4441F",
   },
 } as const;
 

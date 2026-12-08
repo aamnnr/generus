@@ -8,6 +8,9 @@ import { ChevronRight, Plus, Search } from "lucide-react";
 import { FilterDisclosure } from "@/components/filter-disclosure";
 import { initials } from "@/components/shell/nav";
 import { MosqueSilhouette } from "@/components/shell/ornament";
+import { ART_TONE, Illustration } from "@/components/illustration";
+import { PageHeader } from "@/components/page-header";
+import { isKliik } from "@/lib/brand";
 import { z } from "zod";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -37,6 +40,14 @@ const filterSchema = z.object({
   status: z.enum(["aktif", "merantau", "pindah_sambung", "menikah", "semua"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).optional().catch(undefined),
 });
+
+// Merek generus: avatar pastel (indigo putra, merah muda putri), sudut membulat.
+const AVATAR_SHAPE = isKliik ? "rounded-full" : "rounded-xl font-heading font-extrabold";
+function avatarTone(gender: "L" | "P") {
+  if (isKliik) return undefined;
+  const t = ART_TONE[gender === "L" ? "generus" : "wilayah"];
+  return { backgroundColor: t.bg, color: t.line };
+}
 
 export default function GenerusPage({ searchParams }: PageProps<"/generus">) {
   return (
@@ -78,30 +89,54 @@ async function GenerusList({ searchParams }: Pick<PageProps<"/generus">, "search
   return (
     <>
       <FlashToast message={raw.pesan === "dihapus" ? "Data generus dihapus." : null} />
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="text-2xl font-bold">Generus</h1>
-          <span className="text-sm text-muted-foreground">
-            {total.toLocaleString("id-ID")} {statusLabel}
-          </span>
-        </div>
-        {writer && (
-          <div className="hidden flex-wrap gap-2 md:flex">
-            <Link href="/generus/kenaikan" className={buttonVariants({ variant: "outline" })}>
-              Kenaikan jenjang
-            </Link>
-            <Link href="/generus/import" className={buttonVariants({ variant: "outline" })}>
-              Import Excel
-            </Link>
-            <Link href="/generus/kartu" className={buttonVariants({ variant: "outline" })}>
-              Cetak kartu QR
-            </Link>
-            <Link href="/generus/baru" className={buttonVariants()}>
-              <Plus aria-hidden /> Tambah generus
-            </Link>
+      {isKliik ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h1 className="text-2xl font-bold">Generus</h1>
+            <span className="text-sm text-muted-foreground">
+              {total.toLocaleString("id-ID")} {statusLabel}
+            </span>
           </div>
-        )}
-      </div>
+          {writer && (
+            <div className="hidden flex-wrap gap-2 md:flex">
+              <Link href="/generus/kenaikan" className={buttonVariants({ variant: "outline" })}>
+                Kenaikan jenjang
+              </Link>
+              <Link href="/generus/import" className={buttonVariants({ variant: "outline" })}>
+                Import Excel
+              </Link>
+              <Link href="/generus/kartu" className={buttonVariants({ variant: "outline" })}>
+                Cetak kartu QR
+              </Link>
+              <Link href="/generus/baru" className={buttonVariants()}>
+                <Plus aria-hidden /> Tambah generus
+              </Link>
+            </div>
+          )}
+        </div>
+      ) : (
+        <PageHeader
+          art="generus"
+          title="Generus"
+          description={`${total.toLocaleString("id-ID")} ${statusLabel} di wilayah Anda.`}
+          actions={writer ? (
+            <>
+              <Link href="/generus/baru" className={buttonVariants({ className: "bg-foreground text-background hover:bg-foreground/90" })}>
+                <Plus aria-hidden /> Tambah generus
+              </Link>
+              <Link href="/generus/import" className={buttonVariants({ variant: "outline", className: "hidden bg-card/70 md:inline-flex" })}>
+                Import Excel
+              </Link>
+              <Link href="/generus/kartu" className={buttonVariants({ variant: "outline", className: "hidden bg-card/70 md:inline-flex" })}>
+                Cetak kartu QR
+              </Link>
+              <Link href="/generus/kenaikan" className={buttonVariants({ variant: "outline", className: "hidden bg-card/70 md:inline-flex" })}>
+                Kenaikan jenjang
+              </Link>
+            </>
+          ) : undefined}
+        />
+      )}
 
       <div className="flex flex-col gap-3 md:rounded-2xl md:bg-card md:p-4 md:shadow-card">
         <QueryForm role="search" className="flex flex-wrap items-center gap-2">
@@ -140,7 +175,7 @@ async function GenerusList({ searchParams }: Pick<PageProps<"/generus">, "search
 
       {rows.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-2xl bg-card px-6 py-10 text-center shadow-card">
-          <MosqueSilhouette className="w-24 text-brass opacity-40" />
+          {isKliik ? <MosqueSilhouette className="w-24 text-brass opacity-40" /> : <Illustration kind="generus" className="size-24 opacity-80" />}
           <p className="font-bold">Tidak ada generus yang cocok</p>
           <Link href="/generus" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
             Hapus filter
@@ -154,7 +189,7 @@ async function GenerusList({ searchParams }: Pick<PageProps<"/generus">, "search
           {rows.map((g) => (
             <li key={g.id}>
               <Link href={`/generus/${g.id}`} className="tap-card flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3 shadow-card">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold text-secondary-foreground">
+                <span className={`flex size-11 shrink-0 items-center justify-center bg-secondary text-sm font-bold text-secondary-foreground ${AVATAR_SHAPE}`} style={avatarTone(g.gender)}>
                   {initials(g.name)}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -196,7 +231,7 @@ async function GenerusList({ searchParams }: Pick<PageProps<"/generus">, "search
                 <TableRow key={g.id} className="relative cursor-pointer hover:bg-secondary/50">
                   <TableCell className="pl-4">
                     <Link href={`/generus/${g.id}`} className="flex items-center gap-3 font-semibold after:absolute after:inset-0 after:content-['']">
-                      <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
+                      <span className={`flex size-9 items-center justify-center bg-secondary text-xs font-bold text-secondary-foreground ${AVATAR_SHAPE}`} style={avatarTone(g.gender)}>
                         {initials(g.name)}
                       </span>
                       {g.name}
@@ -214,7 +249,15 @@ async function GenerusList({ searchParams }: Pick<PageProps<"/generus">, "search
                       {g.kelompok} <span className="text-muted-foreground">· {g.desa}</span>
                     </TableCell>
                   )}
-                  <TableCell>{STATUS_LABEL[g.status]}</TableCell>
+                  <TableCell>
+                    {isKliik ? (
+                      STATUS_LABEL[g.status]
+                    ) : (
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${g.status === "aktif" ? "bg-status-hadir-soft text-status-hadir" : "bg-muted text-muted-foreground"}`}>
+                        {STATUS_LABEL[g.status]}
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell className="pr-4 text-right">
                     <ChevronRight className="inline size-[18px] text-muted-foreground" aria-hidden />
                   </TableCell>

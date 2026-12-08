@@ -2,7 +2,7 @@
 
 import Link from "@/components/app-link";
 import { usePathname } from "next/navigation";
-import { BookOpenText, CalendarDays, ChartNoAxesColumn, FileBarChart, House, IdCard, LayoutGrid, LogOut, MapPin, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, BookOpenText, CalendarDays, ChartNoAxesColumn, FileBarChart, FileChartColumn, House, IdCard, LayoutGrid, LogOut, Map, MapPin, Trophy, UserCog, Users, type LucideIcon } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import type { NavIcon, NavItem, ShellNav } from "./nav";
 import { brand, isKliik } from "@/lib/brand";
@@ -21,6 +21,15 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   lainnya: LayoutGrid,
 };
 
+/** Ikon merek generus (desain ilustrasi): satu set garis yang sama dengan rancangan. */
+const RAIL_ICONS: Record<NavIcon, LucideIcon> = {
+  ...ICONS,
+  kurikulum: BookOpen,
+  capaian: Trophy,
+  laporan: FileChartColumn,
+  wilayah: Map,
+};
+
 /** Item aktif = href terpanjang yang menjadi awalan path saat ini. */
 function useActiveHref(items: NavItem[]) {
   const path = usePathname();
@@ -32,6 +41,7 @@ function useActiveHref(items: NavItem[]) {
 /** Menu samping desktop (≥ 1024 px). */
 export function Sidebar({ nav }: { nav: ShellNav }) {
   const active = useActiveHref([...nav.main, ...nav.admin]);
+  if (!isKliik) return <RailSidebar nav={nav} active={active} />;
   const link = (item: NavItem) => {
     const Icon = ICONS[item.icon];
     const on = item.href === active;
@@ -95,9 +105,92 @@ export function Sidebar({ nav }: { nav: ShellNav }) {
   );
 }
 
+/** Merek generus: rel ikon sempit, ikon di atas label, item aktif terakota + garis kanan. */
+function RailSidebar({ nav, active }: { nav: ShellNav; active: string | undefined }) {
+  const link = (item: NavItem) => {
+    const Icon = RAIL_ICONS[item.icon];
+    const on = item.href === active;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={on ? "page" : undefined}
+        className={`tap flex flex-col items-center gap-1 border-r-[3px] px-1 py-2.5 text-center text-[12.5px] leading-4 ${
+          on ? "border-primary font-bold text-primary" : "border-transparent font-semibold text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        <Icon className="size-6 shrink-0" strokeWidth={1.9} aria-hidden />
+        {item.label}
+      </Link>
+    );
+  };
+  return (
+    <aside style={{ viewTransitionName: "app-sidebar" }} className="sticky top-0 hidden h-dvh w-28 shrink-0 flex-col gap-0.5 overflow-y-auto bg-sidebar py-6 lg:flex print:hidden">
+      <Link href="/beranda" className="mx-auto mb-5" aria-label={`${brand.name} — Beranda`}>
+        <BrandMark className="size-12" />
+      </Link>
+      <nav aria-label="Navigasi utama" className="flex flex-col gap-0.5">
+        {nav.main.map(link)}
+      </nav>
+      {nav.admin.length > 0 && (
+        <>
+          <div className="mx-5 my-2 h-px bg-sidebar-border" />
+          <nav aria-label="Administrasi" className="flex flex-col gap-0.5">
+            {nav.admin.map(link)}
+          </nav>
+        </>
+      )}
+      <div className="mt-auto flex flex-col items-center gap-2 pt-4">
+        <Link
+          href="/akun/password"
+          aria-label={`Akun saya: ${nav.user.name}`}
+          data-tip={nav.user.name}
+          className="tap flex size-12 items-center justify-center rounded-2xl bg-status-izin-soft font-heading text-base font-extrabold text-status-izin"
+        >
+          {nav.user.initials}
+        </Link>
+        <form action={logout}>
+          <button type="submit" aria-label="Keluar" data-tip="Keluar" className="flex size-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground">
+            <LogOut className="size-5" strokeWidth={1.9} aria-hidden />
+          </button>
+        </form>
+      </div>
+    </aside>
+  );
+}
+
 /** Tab bawah HP & tablet (< 1024 px). */
 export function BottomNav({ nav }: { nav: ShellNav }) {
   const active = useActiveHref(nav.tabs);
+  if (!isKliik) {
+    return (
+      <nav
+        aria-label="Navigasi utama"
+        style={{ viewTransitionName: "app-tabs" }}
+        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 mx-auto max-w-xl rounded-3xl bg-card shadow-[var(--app-shadow-nav)] lg:hidden print:hidden"
+      >
+        <div className="grid h-[68px] px-1.5" style={{ gridTemplateColumns: `repeat(${nav.tabs.length}, minmax(0, 1fr))` }}>
+          {nav.tabs.map((item) => {
+            const Icon = RAIL_ICONS[item.icon];
+            const on = item.href === active;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={on ? "page" : undefined}
+                className={`tap flex flex-col items-center justify-center gap-1 text-[11.5px] ${on ? "font-bold text-primary" : "font-semibold text-muted-foreground hover:text-foreground"}`}
+              >
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full ${on ? "bg-secondary" : ""}`}>
+                  <Icon className="size-[22px]" strokeWidth={1.9} aria-hidden />
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    );
+  }
   return (
     <nav
       aria-label="Navigasi utama"

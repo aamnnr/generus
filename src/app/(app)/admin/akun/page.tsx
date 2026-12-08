@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Akun" };
 export default function AkunPage({ searchParams }: PageProps<"/admin/akun">) {
   return (
     <>
-      <PageHeader
+      <PageHeader art="akun"
         title="Akun & peran"
         description="Akun admin, kyai, tim kurikulum, dan petugas."
         actions={

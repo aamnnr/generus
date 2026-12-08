@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import { LOGO_COLORS, LogoGlyph } from "@/components/brand/logo";
 import { KLIIK_APPLE_SVG, KLIIK_FAVICON_SVG, KLIIK_ICON_SVG, KLIIK_MASKABLE_SVG } from "@/components/brand/kliik-svg";
 import { brand, isKliik } from "@/lib/brand";
 
@@ -30,8 +29,8 @@ export function appIcon(size: number, { maskable = false, apple = false } = {}) 
 
   const full = maskable || apple;
   const radius = full ? 0 : Math.round(size * 0.22);
-  // Logo (varian ikon) di atas hijau tua (DESIGN.md §5). Maskable: isi di zona aman 80% tengah.
-  const glyph = Math.round(size * (full ? 0.62 : 0.8));
+  // Merek generus (desain ilustrasi): centang putih di atas terakota. Maskable: zona aman 80%.
+  const glyph = Math.round(size * (full ? 0.5 : 0.62));
   return new ImageResponse(
     (
       <div
@@ -45,7 +44,9 @@ export function appIcon(size: number, { maskable = false, apple = false } = {}) 
           borderRadius: radius,
         }}
       >
-        <LogoGlyph variant="icon" size={glyph} mosque={LOGO_COLORS.cream} id="app-icon" />
+        <svg width={glyph} height={glyph} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 12l5 5L20 6M4 6h7" />
+        </svg>
       </div>
     ),
     { width: size, height: size },

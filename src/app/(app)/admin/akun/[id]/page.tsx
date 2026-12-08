@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BackLink, PageHeader, Pill } from "@/components/page-header";
 import { initials } from "@/components/shell/nav";
+import { isKliik } from "@/lib/brand";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,11 +35,19 @@ async function Detail({ params }: Pick<PageProps<"/admin/akun/[id]">, "params">)
 
   return (
     <>
-      <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-bold text-secondary-foreground md:size-16">
-          {initials(account.name)}
-        </span>
-        <PageHeader
+      {/* KLIIK JM: avatar di samping judul; generus: avatar di dalam kartu judul pastel. */}
+      <div className={isKliik ? "flex items-center gap-4" : "contents"}>
+        {isKliik && (
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-bold text-secondary-foreground md:size-16">
+            {initials(account.name)}
+          </span>
+        )}
+        <PageHeader art="akun"
+          lead={
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-[18px] border-[3px] border-white bg-card font-heading text-lg font-extrabold text-[#2E6A80] shadow-card md:size-[72px] md:text-2xl">
+              {initials(account.name)}
+            </span>
+          }
           title={account.name}
           description={account.email}
           badges={

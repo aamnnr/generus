@@ -17,7 +17,7 @@ export default function BaruPage() {
   return (
     <>
       <BackLink href="/agenda">Kembali ke agenda</BackLink>
-      <PageHeader title="Buat agenda" />
+      <PageHeader art="agenda" title="Buat agenda" />
       <Card className="max-w-3xl">
         <CardContent>
           <Suspense fallback={<PageLoading />}>

@@ -11,7 +11,7 @@ import { KurikulumTabs } from "./tabs-nav";
 export default function KurikulumTabsLayout({ children }: LayoutProps<"/kurikulum">) {
   return (
     <>
-      <PageHeader title="Kurikulum" />
+      <PageHeader art="kurikulum" title="Kurikulum" />
       <Suspense fallback={null}>
         <EditorTabs />
       </Suspense>

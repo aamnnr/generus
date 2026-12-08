@@ -71,6 +71,9 @@ async function renderCard(card: HTMLElement): Promise<HTMLCanvasElement> {
   const $ = <T extends Element = HTMLElement>(sel: string) => card.querySelector<T>(sel)!;
   // Merek KLIIK JM: motif & siku QR yang di layar dibuat lewat CSS ikut digambar di sini.
   const kliik = document.documentElement.classList.contains("brand-kliik");
+  // Warna siku QR (kedua merek) & titik kepala (merek generus) dari variabel CSS kartu.
+  const corner = getComputedStyle(card).getPropertyValue("--idc-corner").trim();
+  const dotLine = kliik ? "" : getComputedStyle(card).getPropertyValue("--idc-line").trim();
   const mm = R.width / 54; // kartu selebar 54 mm
 
   // Bentuk kartu
@@ -109,6 +112,20 @@ async function renderCard(card: HTMLElement): Promise<HTMLCanvasElement> {
     ctx.rotate((32 * Math.PI) / 180);
     ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
     for (let x = -t.w; x < t.w; x += 2.6 * mm) ctx.fillRect(x, -t.w, 0.35 * mm, t.w * 2);
+    ctx.restore();
+  }
+  if (dotLine) {
+    // Pola titik (di layar: radial-gradient 2,5 mm) dengan warna jenjang 22%.
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = dotLine;
+    const step = 2.5 * mm;
+    for (let y = t.y + step / 2; y < t.y + t.h; y += step)
+      for (let x = t.x + step / 2; x < t.x + t.w; x += step) {
+        ctx.beginPath();
+        ctx.arc(x, y, 0.3 * mm, 0, Math.PI * 2);
+        ctx.fill();
+      }
     ctx.restore();
   }
   const star = $<SVGElement>(".idc-star");
@@ -182,11 +199,11 @@ async function renderCard(card: HTMLElement): Promise<HTMLCanvasElement> {
   ctx.strokeStyle = qs.borderTopColor;
   ctx.lineWidth = qb;
   ctx.stroke();
-  if (kliik) {
-    // Siku cyan di empat sudut kotak QR (di layar: .idc-qr::before).
-    const o = 0.7 * mm, len = 4 * mm, th = 0.6 * mm;
+  if (corner) {
+    // Siku di empat sudut kotak QR (di layar: .idc-qr::before).
+    const o = (kliik ? 0.7 : 0.9) * mm, len = (kliik ? 4 : 4.5) * mm, th = 0.6 * mm;
     const [x0, y0, x1, y1] = [q.x - o, q.y - o, q.x + q.w + o, q.y + q.h + o];
-    ctx.fillStyle = "#008CD7";
+    ctx.fillStyle = corner;
     for (const [cx, cy, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]] as const) {
       ctx.fillRect(sx > 0 ? cx : cx - len, sy > 0 ? cy : cy - th, len, th);
       ctx.fillRect(sx > 0 ? cx : cx - th, sy > 0 ? cy : cy - len, th, len);

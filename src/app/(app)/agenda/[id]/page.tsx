@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { StickyColumns } from "@/components/sticky-columns";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
-import { BackLink } from "@/components/page-header";
+import { BackLink, PageHeader } from "@/components/page-header";
+import { isKliik } from "@/lib/brand";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
@@ -95,26 +96,58 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/agenda/[id]">, 
   return (
     <>
       <FlashToast message={notice} />
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className={`text-2xl font-bold md:text-[26px] ${a.cancelledAt ? "line-through text-muted-foreground" : ""}`}>{a.title}</h1>
-          <Badge variant="outline">
-            {LEVEL_LABEL[a.level]} {a.unitName}
-          </Badge>
-          {a.cancelledAt && <Badge variant="destructive">Dibatalkan</Badge>}
-          {a.lockedAt && <Badge variant="secondary">Presensi terkunci</Badge>}
+      {isKliik ? (
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className={`text-2xl font-bold md:text-[26px] ${a.cancelledAt ? "line-through text-muted-foreground" : ""}`}>{a.title}</h1>
+            <Badge variant="outline">
+              {LEVEL_LABEL[a.level]} {a.unitName}
+            </Badge>
+            {a.cancelledAt && <Badge variant="destructive">Dibatalkan</Badge>}
+            {a.lockedAt && <Badge variant="secondary">Presensi terkunci</Badge>}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {formatDateLong(a.startsAt)} · {formatTime(a.startsAt)}–{formatTime(a.endsAt)} {zoneLabel()}
+            {a.location ? ` · ${a.location}` : ""}
+          </p>
+          {scanOpen && (
+            <Link href={`/pindai?agenda=${a.id}`} className={`${buttonVariants({ size: "lg" })} mt-2 w-full sm:w-fit`}>
+              <ScanLine aria-hidden /> Buka pemindai QR
+            </Link>
+          )}
+          <p className="text-sm text-muted-foreground">Sasaran: {targetLabel({ jenjangIds: a.targetJenjangIds, kategoriIds: a.targetKategoriIds, gender: a.targetGender }, jenjang)}</p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {formatDateLong(a.startsAt)} · {formatTime(a.startsAt)}–{formatTime(a.endsAt)} {zoneLabel()}
-          {a.location ? ` · ${a.location}` : ""}
-        </p>
-        {scanOpen && (
-          <Link href={`/pindai?agenda=${a.id}`} className={`${buttonVariants({ size: "lg" })} mt-2 w-full sm:w-fit`}>
-            <ScanLine aria-hidden /> Buka pemindai QR
-          </Link>
-        )}
-        <p className="text-sm text-muted-foreground">Sasaran: {targetLabel({ jenjangIds: a.targetJenjangIds, kategoriIds: a.targetKategoriIds, gender: a.targetGender }, jenjang)}</p>
-      </div>
+      ) : (
+        <PageHeader
+          art="presensi"
+          title={<span className={a.cancelledAt ? "line-through opacity-60" : ""}>{a.title}</span>}
+          badges={
+            <>
+              <Badge variant="outline" className="border-current/30 bg-card/60">
+                {LEVEL_LABEL[a.level]} {a.unitName}
+              </Badge>
+              {a.cancelledAt && <Badge variant="destructive">Dibatalkan</Badge>}
+              {a.lockedAt && <Badge variant="secondary">Presensi terkunci</Badge>}
+            </>
+          }
+          description={
+            <>
+              <p>
+                {formatDateLong(a.startsAt)} · {formatTime(a.startsAt)}–{formatTime(a.endsAt)} {zoneLabel()}
+                {a.location ? ` · ${a.location}` : ""}
+              </p>
+              <p>Sasaran: {targetLabel({ jenjangIds: a.targetJenjangIds, kategoriIds: a.targetKategoriIds, gender: a.targetGender }, jenjang)}</p>
+            </>
+          }
+          actions={
+            scanOpen ? (
+              <Link href={`/pindai?agenda=${a.id}`} className={buttonVariants({ size: "lg", className: "bg-foreground text-background hover:bg-foreground/90" })}>
+                <ScanLine aria-hidden /> Buka pemindai QR
+              </Link>
+            ) : undefined
+          }
+        />
+      )}
 
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 md:gap-3">
         <Stat label="Peserta" value={sum.total} className="bg-card text-foreground shadow-card" />

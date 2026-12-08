@@ -103,7 +103,7 @@ async function Kartu({ searchParams }: Pick<PageProps<"/generus/kartu">, "search
     <>
       <div className="flex flex-col gap-4 print:hidden">
         <BackLink href="/generus">Kembali ke daftar generus</BackLink>
-        <PageHeader
+        <PageHeader art="kartu"
           title="Cetak kartu generus"
           description="Kartu identitas berdiri ukuran KTP (54 × 85,6 mm) untuk lanyard, 9 kartu per lembar A4. Saat mencetak pilih A4, skala 100%, aktifkan grafis latar, tanpa header/footer — atau Simpan sebagai PDF."
         />

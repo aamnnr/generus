@@ -37,7 +37,7 @@ async function Detail({ params }: Pick<PageProps<"/kurikulum/materi/[id]">, "par
 
   return (
     <>
-      <PageHeader
+      <PageHeader art="kurikulum"
         title={m.title}
         description={`${ASPEK_LABEL[m.aspek]} · ${m.mapel}`}
         badges={

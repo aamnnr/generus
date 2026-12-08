@@ -40,7 +40,7 @@ async function AgendaList({ searchParams }: Pick<PageProps<"/agenda">, "searchPa
 
   return (
     <>
-      <PageHeader
+      <PageHeader art="agenda"
         title="Agenda"
         description={`Pengajian yang Anda kelola atau ikuti · waktu dalam ${zoneLabel()}`}
         actions={

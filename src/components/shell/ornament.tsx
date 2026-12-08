@@ -1,4 +1,3 @@
-import { BrandTile } from "@/components/brand/logo";
 import { isKliik } from "@/lib/brand";
 
 // Ornamen & tanda merek (DESIGN.md §5). Selalu dekoratif: aria-hidden.
@@ -29,7 +28,18 @@ export function BrandMark({ className }: { className?: string }) {
     // eslint-disable-next-line @next/next/no-img-element -- SVG statis kecil
     return <img src="/brand/kliik-jm-icon.svg" alt="" className={`rounded-xl ${className ?? "size-10"}`} />;
   }
-  return <BrandTile className={className} />;
+  return <CheckTile className={className} />;
+}
+
+/** Tanda merek generus (desain ilustrasi): ubin terakota lembut dengan centang & garis daftar. */
+export function CheckTile({ className }: { className?: string }) {
+  return (
+    <span className={`flex items-center justify-center rounded-2xl bg-secondary text-primary ${className ?? "size-10"}`} aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="size-[58%]" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 12l5 5L20 6M4 6h7" />
+      </svg>
+    </span>
+  );
 }
 
 /** Ikon kartu info: bintang delapan (desain lama) atau lencana centang (KLIIK JM). */

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Geist_Mono, Lora, Plus_Jakarta_Sans } from "next/font/google";
+import { Amiri, Geist_Mono, Lora, Mulish, Nunito, Plus_Jakarta_Sans } from "next/font/google";
 import { ConfirmHost } from "@/components/confirm";
 import { FormValidation } from "@/components/form-validation";
 import { Pwa } from "@/components/pwa";
@@ -9,8 +9,13 @@ import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 // Tipografi: docs/DESIGN.md §3.
-const sans = Plus_Jakarta_Sans({ variable: "--font-sans", subsets: ["latin"] });
-const display = Lora({ variable: "--font-display", subsets: ["latin"], weight: ["600"] });
+// Merek kliik: Plus Jakarta Sans + Lora. Merek generus (desain ilustrasi): Mulish + Nunito.
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-sans", subsets: ["latin"] });
+const lora = Lora({ variable: "--font-display", subsets: ["latin"], weight: ["600"] });
+const mulish = Mulish({ variable: "--font-sans", subsets: ["latin"] });
+const nunito = Nunito({ variable: "--font-display", subsets: ["latin"], weight: ["700", "800"] });
+const sans = BRAND === "kliik" ? jakarta : mulish;
+const display = BRAND === "kliik" ? lora : nunito;
 const arabic = Amiri({ variable: "--font-arabic", subsets: ["arabic"], weight: ["400", "700"] });
 
 const geistMono = Geist_Mono({

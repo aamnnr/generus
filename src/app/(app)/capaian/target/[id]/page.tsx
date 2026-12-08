@@ -36,7 +36,7 @@ async function Roster({ params, searchParams }: PageProps<"/capaian/target/[id]"
   return (
     <>
       <BackLink href={back}>Kembali ke capaian</BackLink>
-      <PageHeader
+      <PageHeader art="capaian"
         title={target.materi.title}
         description={`${ASPEK_LABEL[target.aspek]} · ${target.mapel} · Kelompok ${ctx.kelompok.name}`}
       />

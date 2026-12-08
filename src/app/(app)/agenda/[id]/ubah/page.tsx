@@ -35,7 +35,7 @@ async function Ubah({ params }: Pick<PageProps<"/agenda/[id]/ubah">, "params">) 
   return (
     <>
       <BackLink href={`/agenda/${id}`}>Kembali ke agenda</BackLink>
-      <PageHeader title="Ubah agenda" />
+      <PageHeader art="agenda" title="Ubah agenda" />
       <Card className="max-w-3xl">
         <CardContent>
           <AgendaForm

@@ -13,7 +13,7 @@ export default function BaruPage() {
   return (
     <>
       <BackLink href="/admin/akun">Kembali ke daftar akun</BackLink>
-      <PageHeader title="Tambah akun" description="Sistem membuat password sementara yang wajib diganti saat pemilik akun pertama kali masuk." />
+      <PageHeader art="akun" title="Tambah akun" description="Sistem membuat password sementara yang wajib diganti saat pemilik akun pertama kali masuk." />
       <Card className="max-w-3xl">
         <CardContent>
           <Suspense fallback={<PageLoading />}>

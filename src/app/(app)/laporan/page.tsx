@@ -98,7 +98,7 @@ async function Laporan({ searchParams }: Pick<PageProps<"/laporan">, "searchPara
         <h1 className="text-xl font-bold">Laporan Bulanan Generus · {range.label}</h1>
         <p className="text-sm">{unitLabel(unit)}{period ? ` · Target Periode ${period.name}` : ""}</p>
       </div>
-      <PageHeader
+      <PageHeader art="laporan"
         title="Laporan"
         description={`${range.label} · ${unitLabel(unit)}`}
         actions={

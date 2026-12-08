@@ -52,7 +52,7 @@ async function Detail({ params, searchParams }: PageProps<"/capaian/generus/[id]
   return (
     <>
       <BackLink href={`/generus/${g.id}`}>Kembali ke {g.name}</BackLink>
-      <PageHeader
+      <PageHeader art="capaian"
         title={`Capaian ${g.name}`}
         description={`${jenjangLabel(g.jenjang, g.kategori)} · Kelompok ${g.kelompok}${period ? ` · ${dateRange(period.startsOn, period.endsOn)}` : ""}`}
       />

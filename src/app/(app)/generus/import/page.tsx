@@ -13,7 +13,7 @@ export default function ImportPage() {
   return (
     <>
       <BackLink href="/generus">Kembali ke daftar generus</BackLink>
-      <PageHeader title="Import dari Excel" description="Tambahkan banyak generus sekaligus dari template. File diperiksa dulu sebelum disimpan." />
+      <PageHeader art="import" title="Import dari Excel" description="Tambahkan banyak generus sekaligus dari template. File diperiksa dulu sebelum disimpan." />
       <StickyColumns className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
           <CardHeader>

@@ -61,7 +61,7 @@ async function Rekap({ searchParams }: Pick<PageProps<"/capaian/rekap">, "search
   if (!period) {
     return (
       <>
-        <PageHeader title="Rekap capaian" />
+        <PageHeader art="capaian" title="Rekap capaian" />
         <EmptyState title="Belum ada periode target yang terbit" />
       </>
     );
@@ -85,7 +85,7 @@ async function Rekap({ searchParams }: Pick<PageProps<"/capaian/rekap">, "search
 
   return (
     <>
-      <PageHeader title="Rekap capaian" description={`Periode ${period.name} · ${dateRange(period.startsOn, period.endsOn)} · ${unitTitle}`} />
+      <PageHeader art="capaian" title="Rekap capaian" description={`Periode ${period.name} · ${dateRange(period.startsOn, period.endsOn)} · ${unitTitle}`} />
 
       {tree.ancestors.length > 0 && (
         <nav aria-label="Jalur wilayah" className="-mt-2 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">

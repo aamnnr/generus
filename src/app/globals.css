@@ -66,97 +66,104 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Token desain: docs/DESIGN.md §2 & §12.2 */
+/* Token desain merek generus — "Varian Ilustrasi" (docs/DESIGN.md §2, rancangan di kanvas):
+   kertas hangat #FBF8F3, tinta #2A2B3D, aksen terakota #B4441F, kartu pastel per menu
+   (src/components/illustration.tsx → ART_TONE). Merek KLIIK menimpa token ini di bawah. */
 :root {
-  --radius: 0.75rem;
-  /* Bayangan & titik "langsung" ikut merek (lihat :root.brand-kliik). */
-  --app-shadow-card: 0 1px 2px oklch(0.26 0.04 167 / 0.06), 0 4px 16px oklch(0.26 0.04 167 / 0.06);
-  --app-shadow-float: 0 8px 32px oklch(0.26 0.04 167 / 0.14);
-  --app-shadow-hover: 0 2px 4px oklch(0.26 0.04 167 / 0.08), 0 10px 28px oklch(0.26 0.04 167 / 0.12);
-  --app-shadow-nav: 0 -4px 24px oklch(0.26 0.04 167 / 0.06);
-  --live: oklch(0.82 0.09 158);
-  --background: oklch(0.965 0.010 87.5);
-  --foreground: oklch(0.257 0.018 158.5);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.257 0.018 158.5);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.257 0.018 158.5);
-  --primary: oklch(0.420 0.070 164.4);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.936 0.015 158.2);
-  --secondary-foreground: oklch(0.371 0.060 166.8);
-  --muted: oklch(0.935 0.016 86.4);
-  --muted-foreground: oklch(0.478 0.016 159.5);
-  --accent: oklch(0.940 0.025 83.4);
-  --accent-foreground: oklch(0.545 0.081 78.3);
-  --destructive: oklch(0.520 0.159 28.5);
-  --border: oklch(0.898 0.020 87.5);
-  --input: oklch(0.898 0.020 87.5);
-  --ring: oklch(0.488 0.079 164.3);
-  --hero: oklch(0.371 0.060 166.8);
-  --hero-foreground: oklch(1 0 0);
-  --tile: oklch(0.935 0.016 86.4);
-  --brass: oklch(0.657 0.091 77.5);
-  --status-hadir: oklch(0.521 0.101 155.2);
-  --status-terlambat: oklch(0.547 0.115 68.1);
-  --status-izin: oklch(0.508 0.077 236.6);
-  --status-sakit: oklch(0.505 0.090 312.0);
-  --status-alpa: oklch(0.520 0.159 28.5);
-  --status-hadir-soft: oklch(0.945 0.020 155);
-  --status-terlambat-soft: oklch(0.945 0.030 75);
-  --status-izin-soft: oklch(0.940 0.015 236);
-  --status-sakit-soft: oklch(0.935 0.020 312);
-  --status-alpa-soft: oklch(0.925 0.025 28);
-  --chart-1: oklch(0.420 0.070 164.4);
-  --chart-2: oklch(0.657 0.091 77.5);
-  --chart-3: oklch(0.508 0.077 236.6);
-  --chart-4: oklch(0.505 0.090 312.0);
-  --chart-5: oklch(0.583 0.079 163.5);
-  --sidebar: oklch(0.985 0.005 95.1);
-  --sidebar-foreground: oklch(0.257 0.018 158.5);
-  --sidebar-primary: oklch(0.420 0.070 164.4);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.936 0.015 158.2);
-  --sidebar-accent-foreground: oklch(0.371 0.060 166.8);
-  --sidebar-border: oklch(0.898 0.020 87.5);
-  --sidebar-ring: oklch(0.488 0.079 164.3);
+  --radius: 0.875rem;
+  --app-shadow-card: 0 1px 2px rgb(60 40 20 / 0.04), 0 2px 10px rgb(60 40 20 / 0.05);
+  --app-shadow-float: 0 20px 50px rgb(60 40 20 / 0.10);
+  --app-shadow-hover: 0 2px 4px rgb(60 40 20 / 0.06), 0 10px 28px rgb(60 40 20 / 0.10);
+  --app-shadow-nav: 0 10px 30px rgb(60 40 20 / 0.12);
+  --live: #D9480F;
+  --background: #FBF8F3;
+  --foreground: #2A2B3D;
+  --card: #FFFFFF;
+  --card-foreground: #2A2B3D;
+  --popover: #FFFFFF;
+  --popover-foreground: #2A2B3D;
+  --primary: #B4441F;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FCE3D8;
+  --secondary-foreground: #8E3416;
+  --muted: #F2EEE8;
+  --muted-foreground: #5B5C6E;
+  --accent: #FDF1CF;
+  --accent-foreground: #7A5410;
+  --destructive: #A63A34;
+  --border: #E6DED3;
+  --input: #DDD5CA;
+  --ring: #B4441F;
+  /* Tombol utama gelap (tinta) & kartu hero pastel. */
+  --hero: #ECE3F5;
+  --hero-foreground: #2A2B3D;
+  --tile: #F2EEE8;
+  --brass: #A8741A;
+  --status-hadir: #1F7A63;
+  --status-terlambat: #9A6A12;
+  --status-izin: #34407A;
+  --status-sakit: #6B4C9A;
+  --status-alpa: #A63A34;
+  --status-hadir-soft: #DDF1EA;
+  --status-terlambat-soft: #FDF1CF;
+  --status-izin-soft: #DEE3F3;
+  --status-sakit-soft: #ECE3F5;
+  --status-alpa-soft: #F6DEDC;
+  --chart-1: #2A2B3D;
+  --chart-2: #B4441F;
+  --chart-3: #34407A;
+  --chart-4: #6B4C9A;
+  --chart-5: #1F7A63;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #2A2B3D;
+  --sidebar-primary: #B4441F;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FCE3D8;
+  --sidebar-accent-foreground: #8E3416;
+  --sidebar-border: #EEE7DD;
+  --sidebar-ring: #B4441F;
 }
 
 .dark {
-  --background: oklch(0.195 0.014 163.0);
-  --foreground: oklch(0.948 0.009 128.6);
-  --card: oklch(0.239 0.019 160.6);
-  --card-foreground: oklch(0.948 0.009 128.6);
-  --popover: oklch(0.239 0.019 160.6);
-  --popover-foreground: oklch(0.948 0.009 128.6);
-  --primary: oklch(0.754 0.083 160.7);
-  --primary-foreground: oklch(0.195 0.014 163.0);
-  --secondary: oklch(0.283 0.022 161.1);
-  --secondary-foreground: oklch(0.948 0.009 128.6);
-  --muted: oklch(0.283 0.022 161.1);
-  --muted-foreground: oklch(0.738 0.015 155.5);
-  --accent: oklch(0.332 0.024 161.4);
-  --accent-foreground: oklch(0.86 0.06 80);
-  --destructive: oklch(0.70 0.13 28);
-  --border: oklch(0.332 0.024 161.4);
-  --input: oklch(0.332 0.024 161.4);
-  --ring: oklch(0.754 0.083 160.7);
-  --hero: oklch(0.371 0.060 166.8);
-  --hero-foreground: oklch(1 0 0);
-  --tile: oklch(0.283 0.022 161.1);
-  --status-hadir-soft: oklch(0.32 0.04 155);
-  --status-terlambat-soft: oklch(0.32 0.05 75);
-  --status-izin-soft: oklch(0.32 0.04 236);
-  --status-sakit-soft: oklch(0.32 0.04 312);
-  --status-alpa-soft: oklch(0.32 0.05 28);
-  --sidebar: oklch(0.239 0.019 160.6);
-  --sidebar-foreground: oklch(0.948 0.009 128.6);
-  --sidebar-primary: oklch(0.754 0.083 160.7);
-  --sidebar-primary-foreground: oklch(0.195 0.014 163.0);
-  --sidebar-accent: oklch(0.283 0.022 161.1);
-  --sidebar-accent-foreground: oklch(0.948 0.009 128.6);
-  --sidebar-border: oklch(0.332 0.024 161.4);
-  --sidebar-ring: oklch(0.754 0.083 160.7);
+  --background: #1B1C26;
+  --foreground: #EDEBF2;
+  --card: #252633;
+  --card-foreground: #EDEBF2;
+  --popover: #252633;
+  --popover-foreground: #EDEBF2;
+  --primary: #F08A62;
+  --primary-foreground: #1B1C26;
+  --secondary: #3A2A25;
+  --secondary-foreground: #F6C9B4;
+  --muted: #2F3040;
+  --muted-foreground: #B4B3C4;
+  --accent: #3A3222;
+  --accent-foreground: #F2D58E;
+  --destructive: #F0938C;
+  --border: #393A4C;
+  --input: #393A4C;
+  --ring: #F08A62;
+  --hero: #3A3150;
+  --hero-foreground: #EDEBF2;
+  --tile: #2F3040;
+  --status-hadir: #6CC9A9;
+  --status-terlambat: #E2B45A;
+  --status-izin: #9AA8E8;
+  --status-sakit: #C4A6EE;
+  --status-alpa: #F0938C;
+  --status-hadir-soft: #20382F;
+  --status-terlambat-soft: #3A3222;
+  --status-izin-soft: #262C45;
+  --status-sakit-soft: #322845;
+  --status-alpa-soft: #40252A;
+  --sidebar: #252633;
+  --sidebar-foreground: #EDEBF2;
+  --sidebar-primary: #F08A62;
+  --sidebar-primary-foreground: #1B1C26;
+  --sidebar-accent: #3A2A25;
+  --sidebar-accent-foreground: #F6C9B4;
+  --sidebar-border: #393A4C;
+  --sidebar-ring: #F08A62;
 }
 
 /* ---------------------------------------------------------------------------
@@ -165,6 +172,20 @@
    Navy #1A2189 = oklch(0.33 0.168 270), cyan #008CD7 = oklch(0.616 0.15 243.4).
    --------------------------------------------------------------------------- */
 :root.brand-kliik {
+  /* Nilai bawaan lama (sebelum desain ilustrasi) agar tampilan KLIIK tidak berubah. */
+  --radius: 0.75rem;
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --destructive: oklch(0.520 0.159 28.5);
+  --status-hadir: oklch(0.521 0.101 155.2);
+  --status-terlambat: oklch(0.547 0.115 68.1);
+  --status-sakit: oklch(0.505 0.090 312.0);
+  --status-alpa: oklch(0.520 0.159 28.5);
+  --status-hadir-soft: oklch(0.945 0.020 155);
+  --status-terlambat-soft: oklch(0.945 0.030 75);
+  --status-sakit-soft: oklch(0.935 0.020 312);
+  --status-alpa-soft: oklch(0.925 0.025 28);
+  --chart-4: oklch(0.505 0.090 312.0);
   --font-display: var(--font-sans);
   --app-shadow-card: 0 1px 2px oklch(0.33 0.168 270 / 0.06), 0 4px 16px oklch(0.33 0.168 270 / 0.07);
   --app-shadow-float: 0 10px 34px oklch(0.33 0.168 270 / 0.22);
@@ -208,6 +229,13 @@
 }
 
 :root.brand-kliik.dark {
+  --destructive: oklch(0.70 0.13 28);
+  --hero: oklch(0.371 0.060 166.8);
+  --hero-foreground: oklch(1 0 0);
+  --status-hadir-soft: oklch(0.32 0.04 155);
+  --status-terlambat-soft: oklch(0.32 0.05 75);
+  --status-sakit-soft: oklch(0.32 0.04 312);
+  --status-alpa-soft: oklch(0.32 0.05 28);
   --background: oklch(0.18 0.035 270);
   --foreground: oklch(0.95 0.01 255);
   --card: oklch(0.23 0.045 270);
@@ -520,6 +548,48 @@
 }
 .brand-kliik .idc-token { margin-top: 0.6mm; color: #5B6178; }
 .brand-kliik .idc-foot { height: 6mm; background: #1A2189; color: #FFFFFF; font-size: 1.95mm; letter-spacing: 0.05mm; }
+
+/* Kartu QR merek generus (desain ilustrasi): kepala pastel bertitik warna jenjang,
+   ubin centang, siku QR, kaki berwarna. --idc-bg / --idc-line diisi per kartu (id-card.tsx).
+   Unduh PNG (download-png.tsx) menggambar titik & siku yang sama. */
+.brand-generus .idc { border-radius: 3.2mm; color: #2A2B3D; --idc-corner: var(--idc-line); }
+.brand-generus .idc-top {
+  height: 21mm; padding: 6mm 3mm 0;
+  background-color: var(--idc-bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--idc-line) 22%, transparent) 0.3mm, transparent 0.33mm);
+  background-size: 2.5mm 2.5mm;
+  color: var(--idc-line);
+  border-bottom-left-radius: 50% 3mm;
+  border-bottom-right-radius: 50% 3mm;
+}
+.brand-generus .idc-slot { top: 2mm; width: 8mm; height: 1.7mm; background: #fff; border-color: color-mix(in srgb, var(--idc-line) 35%, transparent); border-radius: 0.9mm; }
+.brand-generus .idc-star { display: none; }
+.brand-generus .idc-brand { flex-direction: column; justify-content: center; gap: 0.9mm; }
+.brand-generus .idc-mark { width: 6mm; height: 6mm; }
+.brand-generus .idc-brand-text { align-items: center; text-align: center; }
+.brand-generus .idc-app { font-size: 2.45mm; font-weight: 800; letter-spacing: 0.5mm; }
+.brand-generus .idc-daerah { font-size: 2.5mm; font-weight: 600; opacity: 1; }
+.brand-generus .idc-body { gap: 0.9mm; padding-top: 2.6mm; }
+.brand-generus .idc-name { font-weight: 800; color: #2A2B3D; }
+.brand-generus .idc-meta { color: #5B5C6E; font-weight: 600; }
+.brand-generus .idc-pill { background: var(--idc-line); color: #fff; font-weight: 800; border-radius: 1.8mm; }
+.brand-generus .idc-qr { position: relative; width: 24mm; height: 24mm; margin-top: 1.8mm; border: 0; border-radius: 1.6mm; }
+.brand-generus .idc-qr::before {
+  content: ""; position: absolute; inset: -0.9mm; pointer-events: none;
+  --c: var(--idc-corner);
+  background:
+    linear-gradient(var(--c), var(--c)) left top / 4.5mm 0.6mm no-repeat,
+    linear-gradient(var(--c), var(--c)) left top / 0.6mm 4.5mm no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 4.5mm 0.6mm no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 0.6mm 4.5mm no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 4.5mm 0.6mm no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 0.6mm 4.5mm no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 4.5mm 0.6mm no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 0.6mm 4.5mm no-repeat;
+}
+.brand-generus .idc-token { margin-top: 0.8mm; color: #5B5C6E; }
+.brand-generus .idc-foot { height: 6mm; background: var(--idc-line); color: #fff; font-size: 1.95mm; font-weight: 700; }
+.brand-kliik .idc { --idc-corner: #008CD7; }
 
 @media print {
   @page { size: A4; margin: 10mm 8mm; }

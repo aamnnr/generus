@@ -39,7 +39,7 @@ async function Progres({ params, searchParams }: PageProps<"/capaian/kitab/[id]"
   return (
     <>
       <BackLink href={back}>Kembali ke capaian</BackLink>
-      <PageHeader
+      <PageHeader art="kitab"
         title={`${k.title}${target.note ? ` · ${target.note}` : ""}`}
         description={`Target ${formatRange(k.unit, k.from, k.to)} · Kelompok ${ctx.kelompok.name}`}
       />

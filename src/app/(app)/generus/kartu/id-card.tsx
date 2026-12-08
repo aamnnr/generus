@@ -1,4 +1,4 @@
-import { LOGO_COLORS, LogoGlyph } from "@/components/brand/logo";
+import type { CSSProperties } from "react";
 import { brand, isKliik } from "@/lib/brand";
 import { FitName } from "./fit-name";
 
@@ -21,9 +21,21 @@ export interface IdCardData {
 /** Token dikelompokkan 4-4 agar mudah dibaca bila perlu diketik manual. */
 const groupToken = (t: string) => t.match(/.{1,4}/g)?.join(" ") ?? t;
 
+/** Warna kartu per jenjang (merek generus): [latar kepala, warna utama]. */
+function jenjangTone(j: string): [string, string] {
+  const s = j.toLowerCase();
+  if (/pra\s*remaja/.test(s)) return ["#DDF1EA", "#1F7A63"];
+  if (/remaja/.test(s)) return ["#DEE3F3", "#34407A"];
+  if (/cabe|caberawit|paud|\btk\b|\bsd\b/.test(s)) return ["#FDF1CF", "#A8741A"];
+  if (/nikah|dewasa|mandiri/.test(s)) return ["#FBE7EF", "#9C3D66"];
+  return ["#F6DEDC", "#A63A34"];
+}
+
 export function IdCard({ c }: { c: IdCardData }) {
+  const [bg, line] = jenjangTone(c.jenjang);
+  const style = isKliik ? undefined : ({ "--idc-bg": bg, "--idc-line": line } as CSSProperties);
   return (
-    <article className="idc" aria-label={`Kartu ${c.name}`}>
+    <article className="idc" aria-label={`Kartu ${c.name}`} style={style}>
       <header className="idc-top">
         <span className="idc-slot" aria-hidden />
         <svg className="idc-star" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={1}>
@@ -34,7 +46,11 @@ export function IdCard({ c }: { c: IdCardData }) {
             // eslint-disable-next-line @next/next/no-img-element -- SVG statis; juga digambar ulang oleh unduh PNG
             <img src="/brand/kliik-jm-wordmark-putih.svg" alt={brand.name} className="idc-mark" />
           ) : (
-            <LogoGlyph variant="icon" mosque={LOGO_COLORS.cream} id={`idc-${c.id}`} className="idc-mark" />
+            // Ubin centang berwarna jenjang; warna ditulis langsung agar ikut terbawa saat unduh PNG.
+            <svg viewBox="0 0 24 24" className="idc-mark" aria-hidden>
+              <rect width="24" height="24" rx="7" fill={line} />
+              <path d="M6 12.5l4 4L18 8" fill="none" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           )}
           <span className="idc-brand-text">
             {/* KLIIK JM: nama sudah ada di wordmark, cukup daerah di bawahnya. */}

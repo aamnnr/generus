@@ -84,7 +84,7 @@ async function Periode({ params, searchParams }: PageProps<"/kurikulum/periode/[
 
   return (
     <>
-      <PageHeader
+      <PageHeader art="kurikulum"
         title={`Periode ${period.name}`}
         badges={<PeriodPills p={period} today={todayIso()} />}
         description={`Semester ${period.semester} · Waktu pembelajaran ${dateRange(period.startsOn, period.endsOn)}`}

@@ -38,7 +38,7 @@ async function Capaian({ searchParams }: Pick<PageProps<"/capaian">, "searchPara
   if (!period || !kelompok) {
     return (
       <>
-        <PageHeader title="Capaian" description="Capaian target materi per kelompok." />
+        <PageHeader art="capaian" title="Capaian" description="Capaian target materi per kelompok." />
         <EmptyState
           title={!period ? "Belum ada periode target yang terbit" : "Tidak ada kelompok dalam lingkup Anda"}
           description={!period ? "Capaian bisa diisi setelah Tim Kurikulum menerbitkan target periode." : undefined}
@@ -57,7 +57,7 @@ async function Capaian({ searchParams }: Pick<PageProps<"/capaian">, "searchPara
 
   return (
     <>
-      <PageHeader
+      <PageHeader art="capaian"
         title="Capaian"
         description={`Periode ${period.name} · ${dateRange(period.startsOn, period.endsOn)} · Kelompok ${kelompok.name}`}
         actions={

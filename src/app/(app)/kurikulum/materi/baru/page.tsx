@@ -13,7 +13,7 @@ export default function MateriBaruPage() {
   return (
     <>
       <BackLink href="/kurikulum/materi">Kembali ke pustaka materi</BackLink>
-      <PageHeader title="Tambah materi" description="Materi disimpan di pustaka dan bisa dipilih di periode mana pun." />
+      <PageHeader art="kurikulum" title="Tambah materi" description="Materi disimpan di pustaka dan bisa dipilih di periode mana pun." />
       <Card className="max-w-3xl">
         <CardContent>
           <Suspense fallback={<PageLoading />}>

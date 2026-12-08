@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Wilayah" };
 export default function WilayahPage() {
   return (
     <>
-      <PageHeader title="Wilayah" description="Daerah, desa, dan kelompok dalam lingkup Anda. Unit hanya bisa dihapus bila sudah kosong." />
+      <PageHeader art="wilayah" title="Wilayah" description="Daerah, desa, dan kelompok dalam lingkup Anda. Unit hanya bisa dihapus bila sudah kosong." />
       <Suspense fallback={<PageLoading />}>
         <Tree />
       </Suspense>

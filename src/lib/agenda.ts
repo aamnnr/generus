@@ -381,6 +381,8 @@ export interface HeroAgenda {
 export interface BerandaSummary {
   hero: HeroAgenda | null;
   month: { agendas: number; locked: number; rate: number | null; alpaStreak: number };
+  /** Lima agenda berikutnya yang belum dimulai (panel "Agenda mendatang"). */
+  upcoming: { id: string; title: string; startsAt: Date; location: string | null; unitName: string }[];
 }
 
 /** Data beranda: agenda berlangsung/berikutnya + ringkasan kehadiran bulan berjalan. */
@@ -417,8 +419,15 @@ export async function getBerandaSummary(claims: JwtClaims): Promise<BerandaSumma
           WHERE a.locked_at IS NOT NULL AND a.cancelled_at IS NULL
         ) at WHERE at.rn <= 3 GROUP BY at.generus_id
       ) x WHERE x.all_alpa AND x.c = 3`);
+    const up = await tx.execute<{ id: string; title: string; starts_at: string; location: string | null; unit_name: string }>(sql`
+      SELECT a.id, a.title, a.starts_at, a.location, u.name AS unit_name
+      FROM agendas a JOIN units u ON u.id = a.unit_id
+      WHERE a.cancelled_at IS NULL AND a.starts_at > now()
+      ORDER BY a.starts_at
+      LIMIT 5`);
     const now = Date.now();
     return {
+      upcoming: up.map((r) => ({ id: r.id, title: r.title, startsAt: new Date(r.starts_at), location: r.location, unitName: r.unit_name })),
       hero: a
         ? {
             id: a.id,
