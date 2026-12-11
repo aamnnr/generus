@@ -26,8 +26,12 @@ export async function insertKurikulum(q: Query, data: SeedPeriod, opts: { reset?
     await q(`DELETE FROM curriculum_periods WHERE id = $1`, [existing.id]);
   }
 
-  const [jenjang] = await q<{ id: string }>(`SELECT id FROM jenjang WHERE name = $1`, [data.jenjang]);
-  if (!jenjang) throw new Error(`Jenjang "${data.jenjang}" belum ada; jalankan migrasi terlebih dahulu`);
+  const jenjangIds: string[] = [];
+  for (const name of data.jenjang) {
+    const [j] = await q<{ id: string }>(`SELECT id FROM jenjang WHERE name = $1`, [name]);
+    if (!j) throw new Error(`Jenjang "${name}" belum ada; jalankan migrasi terlebih dahulu`);
+    jenjangIds.push(j.id);
+  }
 
   for (const k of data.kitab) {
     await q(
@@ -60,15 +64,18 @@ export async function insertKurikulum(q: Query, data: SeedPeriod, opts: { reset?
     }
     const kitabId = t.kitab ? kitab.get(t.kitab.title) : null;
     if (t.kitab && !kitabId) throw new Error(`Kitab "${t.kitab.title}" belum ada`);
-    await q(
-      `INSERT INTO period_targets (period_id, jenjang_id, gender, sort_order, aspek, mapel, materi_id, kitab_id,
-         range_from, range_to, note, strategy, optional)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
-      [
-        period.id, jenjang.id, t.gender ?? null, sort++, t.aspek, t.mapel, materiId, kitabId ?? null,
-        t.kitab?.from ?? null, t.kitab?.to ?? null, t.kitab?.note ?? null, t.strategy ?? null, t.optional ?? false,
-      ],
-    );
+    for (const jenjangId of jenjangIds) {
+      await q(
+        `INSERT INTO period_targets (period_id, jenjang_id, gender, sort_order, aspek, mapel, materi_id, kitab_id,
+           range_from, range_to, note, strategy, optional)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+        [
+          period.id, jenjangId, t.gender ?? null, sort, t.aspek, t.mapel, materiId, kitabId ?? null,
+          t.kitab?.from ?? null, t.kitab?.to ?? null, t.kitab?.note ?? null, t.strategy ?? null, t.optional ?? false,
+        ],
+      );
+    }
+    sort++;
   }
   return { periodId: period.id, targets: sort, skipped: false };
 }

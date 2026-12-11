@@ -323,7 +323,7 @@ Kartu info/kutipan                      ├────────────�
 Mobile: judul + meta (tanggal, jam, lokasi) → chip ringkasan (H 120 · I 5 · …) → tombol "Scan QR" utama → kolom cari → checklist → bilah status kirim. Desktop: kiri checklist (8 kolom), kanan ringkasan per kelompok + kelola agenda + petugas scan (4 kolom).
 
 ### 8.3 Daftar generus
-Mobile: cari pil + chip (Semua, Pra Remaja, Pelajar, Mandiri) + tombol filter (sheet: wilayah, status) → kartu daftar. Tombol tambah mengambang. Desktop: baris filter + tabel (Nama, L/P, Usia, Jenjang, Kelompok, Status) + tombol di header (Tambah, Import, Kartu QR, Kenaikan).
+Mobile: cari pil + chip (Semua, Balita, PAUD/TK, SD, Pra-Remaja, Remaja, Pra-Nikah) + tombol filter (sheet: wilayah, status) → kartu daftar. Tombol tambah mengambang. Desktop: baris filter + tabel (Nama, L/P, Usia, Jenjang, Kelompok, Status) + tombol di header (Tambah, Import, Kartu QR, Kenaikan).
 
 ### 8.4 Pemindai
 Mobile: header ringkas (← judul agenda) → panel hasil → kamera 1:1 → kolom kode & cari nama → penghitung → scan terakhir. Desktop: dua kolom (kamera & input | hasil, penghitung, riwayat).

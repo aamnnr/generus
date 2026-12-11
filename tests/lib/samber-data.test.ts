@@ -16,8 +16,8 @@ describe("data Samber", () => {
   it("jenjang & kategori konsisten, tanggal valid, deterministik", () => {
     const all = generateSamberData().desa[0].kelompok.flatMap((k) => k.generus);
     for (const g of all) {
-      if (g.jenjang === "Pra Remaja") expect(g.kategori).toBeNull();
-      else expect(["Pelajar", "Mandiri"]).toContain(g.kategori);
+      expect(["Pra-Remaja", "Remaja", "Pra-Nikah"]).toContain(g.jenjang);
+      expect(g.kategori).toBeNull();
       expect(Number.isNaN(Date.parse(g.birthDate))).toBe(false);
       expect(["L", "P"]).toContain(g.gender);
     }

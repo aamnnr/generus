@@ -17,7 +17,7 @@ import { QueryForm } from "@/components/query-form";
 export const metadata: Metadata = { title: "Kenaikan Jenjang" };
 
 const paramsSchema = z.object({
-  t: z.enum(Object.keys(TRANSITIONS) as [TransitionKey]).catch("pra-ke-pelajar"),
+  t: z.enum(Object.keys(TRANSITIONS) as [TransitionKey]).catch("pra-ke-remaja"),
   unit: z.string().uuid().optional().catch(undefined),
 });
 
@@ -52,9 +52,9 @@ async function Kenaikan({ searchParams }: Pick<PageProps<"/generus/kenaikan">, "
       age: ageAt(g.birthDate, refDate),
       ...suggestPromotion(p.t, g, today),
     })) ?? [];
-  // Kenaikan antarjenjang sekolah: kelas akhir SD = 6, SLTP = 9.
-  const lastGrade = t.from.jenjang === "Pra Remaja" ? 9 : p.t === "sd-ke-pra" ? 6 : null;
-  const school = lastGrade === 9 ? "SMPN 2 kelas 8" : "SDN 1 kelas 5";
+  // Kenaikan antarjenjang sekolah: kelas akhir SD = 6, SLTP = 9, SLTA = 12.
+  const lastGrade = p.t === "pra-ke-remaja" ? 9 : p.t === "sd-ke-pra" ? 6 : p.t === "remaja-ke-pranikah" ? 12 : null;
+  const school = lastGrade === 12 ? "SMAN 1 kelas 11" : lastGrade === 9 ? "SMPN 2 kelas 8" : "SDN 1 kelas 5";
 
   return (
     <>

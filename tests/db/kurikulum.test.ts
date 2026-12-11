@@ -5,7 +5,7 @@ import { asUser, createTestDb, createUnit, createUser, grantRole } from "./harne
 let db: PGlite;
 const u = {} as Record<"superadmin" | "kurikulum" | "adminDesaA" | "adminKelA1" | "kyaiKelA1" | "adminKelB1", string>;
 const unit = {} as Record<"daerah" | "desaA" | "desaB" | "kelA1" | "kelB1", string>;
-const j = {} as Record<"pra" | "remaja" | "pelajar" | "mandiri", string>;
+const j = {} as Record<"pra" | "remaja" | "sd", string>;
 const g = {} as Record<string, string>;
 const m = {} as Record<"hafalan" | "akhlaq", string>;
 let quran = "";
@@ -15,12 +15,12 @@ const t = {} as Record<"hafalan" | "hafalanPutri" | "akhlaq" | "bacaan" | "draft
 
 const one = async <T>(sql: string, params: unknown[] = []) => (await db.query<T>(sql, params)).rows[0];
 
-async function addGenerus(key: string, kelompokId: string, opts: { jenjang?: "pra" | "pelajar" | "mandiri"; gender?: "L" | "P" } = {}) {
-  const jenjang = opts.jenjang ?? "pelajar";
+async function addGenerus(key: string, kelompokId: string, opts: { jenjang?: "pra" | "remaja"; gender?: "L" | "P" } = {}) {
+  const jenjang = opts.jenjang ?? "remaja";
   const r = await one<{ id: string }>(
     `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id, kategori_id)
      VALUES ($1, $2, $3, '2010-01-01', $4, $5) RETURNING id`,
-    [kelompokId, key, opts.gender ?? "L", jenjang === "pra" ? j.pra : j.remaja, jenjang === "pra" ? null : j[jenjang]],
+    [kelompokId, key, opts.gender ?? "L", j[jenjang], null],
   );
   g[key] = r.id;
 }
@@ -69,14 +69,13 @@ beforeAll(async () => {
   const rows = (await db.query<{ jn: string; jid: string; kn: string | null; kid: string | null }>(
     `SELECT j.name jn, j.id jid, k.name kn, k.id kid FROM jenjang j LEFT JOIN jenjang_kategori k ON k.jenjang_id = j.id`,
   )).rows;
-  j.pra = rows.find((r) => r.jn === "Pra Remaja")!.jid;
+  j.pra = rows.find((r) => r.jn === "Pra-Remaja")!.jid;
   j.remaja = rows.find((r) => r.jn === "Remaja")!.jid;
-  j.pelajar = rows.find((r) => r.kn === "Pelajar")!.kid!;
-  j.mandiri = rows.find((r) => r.kn === "Mandiri")!.kid!;
+  j.sd = rows.find((r) => r.kn === "SD")!.kid!;
   quran = (await one<{ id: string }>(`SELECT id FROM kitab WHERE title = 'Bacaan Al-Qur''an'`)).id;
 
   await addGenerus("a1-putra", unit.kelA1);
-  await addGenerus("a1-putri", unit.kelA1, { gender: "P", jenjang: "mandiri" });
+  await addGenerus("a1-putri", unit.kelA1, { gender: "P", jenjang: "remaja" });
   await addGenerus("a1-pra", unit.kelA1, { jenjang: "pra" });
   await addGenerus("b1-putra", unit.kelB1);
 
@@ -140,7 +139,7 @@ describe("penyusunan kurikulum", () => {
       /period_targets_kind/,
     );
     await expect(
-      as("kurikulum", () => addTarget(period, { materi_id: m.hafalan, jenjang_id: j.pra, kategori_id: j.pelajar })),
+      as("kurikulum", () => addTarget(period, { materi_id: m.hafalan, jenjang_id: j.pra, kategori_id: j.sd })),
     ).rejects.toThrow(/Kategori tidak sesuai/);
   });
 });

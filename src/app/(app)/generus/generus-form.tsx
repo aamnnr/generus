@@ -12,6 +12,7 @@ import type { JenjangOption } from "@/lib/generus";
 import { UnitPicker, type TreeUnit } from "@/components/unit-picker";
 import type { GenerusFormState } from "./actions";
 import { DateInput } from "@/components/ui/date-input";
+import { JENJANG_SEKOLAH } from "@/lib/kenaikan-rules";
 
 export interface GenerusFormDefaults {
   id?: string;
@@ -142,6 +143,7 @@ function JenjangFields({
           {jenjang.map((j) => (
             <NativeSelectOption key={j.id} value={j.id}>
               {j.name}
+              {JENJANG_SEKOLAH[j.name] ? ` (${JENJANG_SEKOLAH[j.name]})` : ""}
             </NativeSelectOption>
           ))}
         </NativeSelect>

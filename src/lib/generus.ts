@@ -29,10 +29,9 @@ export const JENJANG_FILTERS = {
   caberawit: { label: "Caberawit (semua)", jenjang: "Caberawit", kategori: null },
   "caberawit-paud": { label: "Caberawit PAUD/TK", jenjang: "Caberawit", kategori: "PAUD/TK" },
   "caberawit-sd": { label: "Caberawit SD", jenjang: "Caberawit", kategori: "SD" },
-  "pra-remaja": { label: "Pra Remaja", jenjang: "Pra Remaja", kategori: null },
-  remaja: { label: "Remaja (semua)", jenjang: "Remaja", kategori: null },
-  "remaja-pelajar": { label: "Remaja Pelajar", jenjang: "Remaja", kategori: "Pelajar" },
-  "remaja-mandiri": { label: "Remaja Mandiri", jenjang: "Remaja", kategori: "Mandiri" },
+  "pra-remaja": { label: "Pra-Remaja", jenjang: "Pra-Remaja", kategori: null },
+  remaja: { label: "Remaja", jenjang: "Remaja", kategori: null },
+  "pra-nikah": { label: "Pra-Nikah", jenjang: "Pra-Nikah", kategori: null },
 } as const;
 export type JenjangFilter = keyof typeof JENJANG_FILTERS;
 

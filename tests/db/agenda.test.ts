@@ -5,15 +5,15 @@ import { asUser, createTestDb, createUnit, createUser, grantRole } from "./harne
 let db: PGlite;
 const u = {} as Record<"superadmin" | "adminDaerah" | "adminDesaA" | "adminKelA1" | "kyaiKelA1" | "adminKelB1", string>;
 const unit = {} as Record<"daerah" | "desaA" | "desaB" | "kelA1" | "kelA2" | "kelB1", string>;
-const j = {} as Record<"pra" | "remaja" | "pelajar" | "mandiri", string>;
+const j = {} as Record<"pra" | "remaja" | "pranikah", string>;
 const g = {} as Record<string, string>;
 
-async function addGenerus(key: string, kelompokId: string, opts: { jenjang?: "pra" | "pelajar" | "mandiri"; gender?: "L" | "P" } = {}) {
+async function addGenerus(key: string, kelompokId: string, opts: { jenjang?: "pra" | "remaja" | "pranikah"; gender?: "L" | "P" } = {}) {
   const jenjang = opts.jenjang ?? "pra";
   const res = await db.query<{ id: string }>(
     `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id, kategori_id)
      VALUES ($1, $2, $3, '2010-01-01', $4, $5) RETURNING id`,
-    [kelompokId, key, opts.gender ?? "L", jenjang === "pra" ? j.pra : j.remaja, jenjang === "pra" ? null : j[jenjang]],
+    [kelompokId, key, opts.gender ?? "L", j[jenjang], null],
   );
   g[key] = res.rows[0].id;
 }
@@ -71,14 +71,13 @@ beforeAll(async () => {
   const rows = (await db.query<{ jn: string; jid: string; kn: string | null; kid: string | null }>(
     `SELECT j.name jn, j.id jid, k.name kn, k.id kid FROM jenjang j LEFT JOIN jenjang_kategori k ON k.jenjang_id = j.id`,
   )).rows;
-  j.pra = rows.find((r) => r.jn === "Pra Remaja")!.jid;
+  j.pra = rows.find((r) => r.jn === "Pra-Remaja")!.jid;
   j.remaja = rows.find((r) => r.jn === "Remaja")!.jid;
-  j.pelajar = rows.find((r) => r.kn === "Pelajar")!.kid!;
-  j.mandiri = rows.find((r) => r.kn === "Mandiri")!.kid!;
+  j.pranikah = rows.find((r) => r.jn === "Pra-Nikah")!.jid;
 
   await addGenerus("a1-pra", unit.kelA1);
-  await addGenerus("a1-pelajar", unit.kelA1, { jenjang: "pelajar", gender: "P" });
-  await addGenerus("a2-mandiri", unit.kelA2, { jenjang: "mandiri" });
+  await addGenerus("a1-remaja", unit.kelA1, { jenjang: "remaja", gender: "P" });
+  await addGenerus("a2-pranikah", unit.kelA2, { jenjang: "pranikah" });
   await addGenerus("b1-pra", unit.kelB1);
 });
 
@@ -186,14 +185,14 @@ describe("pengelola agenda per tingkat", () => {
 
 describe("sasaran agenda", () => {
   it("tanpa filter: semua generus aktif di wilayah agenda", async () => {
-    expect(await targets(await addAgenda(unit.desaA))).toEqual(["a1-pelajar", "a1-pra", "a2-mandiri"]);
+    expect(await targets(await addAgenda(unit.desaA))).toEqual(["a1-pra", "a1-remaja", "a2-pranikah"]);
   });
-  it("filter Pra Remaja + Remaja Pelajar", async () => {
-    const a = await addAgenda(unit.daerah, { jenjang: [j.pra, j.remaja], kategori: [j.pelajar] });
-    expect(await targets(a)).toEqual(["a1-pelajar", "a1-pra", "b1-pra"]);
+  it("filter Pra-Remaja + Remaja (tanpa Pra-Nikah)", async () => {
+    const a = await addAgenda(unit.daerah, { jenjang: [j.pra, j.remaja] });
+    expect(await targets(a)).toEqual(["a1-pra", "a1-remaja", "b1-pra"]);
   });
   it("filter jenis kelamin", async () => {
-    expect(await targets(await addAgenda(unit.daerah, { gender: "P" }))).toEqual(["a1-pelajar"]);
+    expect(await targets(await addAgenda(unit.daerah, { gender: "P" }))).toEqual(["a1-remaja"]);
   });
   it("generus yang menikah setelah agenda tetap dihitung, sebelum agenda tidak", async () => {
     await addGenerus("a1-nikah", unit.kelA1);
@@ -225,13 +224,13 @@ describe("hak isi presensi", () => {
   it("pengelola agenda (admin desa) mengisi semua peserta desanya", async () => {
     const a = await addAgenda(unit.desaA);
     await expect(mark(u.adminDesaA, a, g["a1-pra"])).resolves.toBeTruthy();
-    await expect(mark(u.adminDesaA, a, g["a2-mandiri"])).resolves.toBeTruthy();
+    await expect(mark(u.adminDesaA, a, g["a2-pranikah"])).resolves.toBeTruthy();
   });
 
   it("admin kelompok hanya melengkapi anggotanya sendiri pada agenda desa (delegasi)", async () => {
     const a = await addAgenda(unit.desaA);
     await expect(mark(u.adminKelA1, a, g["a1-pra"], "izin")).resolves.toBeTruthy();
-    await expect(mark(u.adminKelA1, a, g["a2-mandiri"])).rejects.toThrow(/row-level security/);
+    await expect(mark(u.adminKelA1, a, g["a2-pranikah"])).rejects.toThrow(/row-level security/);
   });
 
   it("kyai dan admin desa lain tidak bisa mengisi", async () => {
@@ -254,7 +253,7 @@ describe("hak isi presensi", () => {
   it("presensi terlihat oleh yang bisa melihat generus-nya", async () => {
     const a = await addAgenda(unit.desaA);
     await mark(u.adminDesaA, a, g["a1-pra"]);
-    await mark(u.adminDesaA, a, g["a2-mandiri"]);
+    await mark(u.adminDesaA, a, g["a2-pranikah"]);
     const seen = await asUser(db, u.kyaiKelA1, async () =>
       (await db.query(`SELECT generus_id FROM attendance WHERE agenda_id = $1`, [a])).rows.length,
     );
@@ -273,9 +272,9 @@ describe("penguncian", () => {
       [a],
     )).rows;
     expect(rows).toEqual([
-      { name: "a1-pelajar", status: "alpa", method: "otomatis" },
       { name: "a1-pra", status: "hadir", method: "manual" },
-      { name: "a2-mandiri", status: "alpa", method: "otomatis" },
+      { name: "a1-remaja", status: "alpa", method: "otomatis" },
+      { name: "a2-pranikah", status: "alpa", method: "otomatis" },
     ]);
     const [{ locked }] = (await db.query<{ locked: boolean }>(`SELECT locked_at IS NOT NULL locked FROM agendas WHERE id = $1`, [a])).rows;
     expect(locked).toBe(true);

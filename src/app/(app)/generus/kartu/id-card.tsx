@@ -24,10 +24,10 @@ const groupToken = (t: string) => t.match(/.{1,4}/g)?.join(" ") ?? t;
 /** Warna kartu per jenjang (merek generus): [latar kepala, warna utama]. */
 function jenjangTone(j: string): [string, string] {
   const s = j.toLowerCase();
-  if (/pra\s*remaja/.test(s)) return ["#DDF1EA", "#1F7A63"];
+  if (/pra[\s-]*nikah/.test(s)) return ["#FBE7EF", "#9C3D66"];
+  if (/pra[\s-]*remaja/.test(s)) return ["#DDF1EA", "#1F7A63"];
   if (/remaja/.test(s)) return ["#DEE3F3", "#34407A"];
   if (/cabe|caberawit|paud|\btk\b|\bsd\b/.test(s)) return ["#FDF1CF", "#A8741A"];
-  if (/nikah|dewasa|mandiri/.test(s)) return ["#FBE7EF", "#9C3D66"];
   return ["#F6DEDC", "#A63A34"];
 }
 

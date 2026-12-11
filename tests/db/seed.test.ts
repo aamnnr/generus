@@ -22,8 +22,8 @@ describe("generateSeedData", () => {
     expect(all.length).toBeGreaterThan(4000);
     expect(all.length).toBeLessThan(6500);
     for (const g of all) {
-      if (g.jenjang === "Pra Remaja") expect(g.kategori).toBeNull();
-      else expect(["Pelajar", "Mandiri"]).toContain(g.kategori);
+      expect(["Pra-Remaja", "Remaja", "Pra-Nikah"]).toContain(g.jenjang);
+      expect(g.kategori).toBeNull();
     }
   });
 });
@@ -64,7 +64,8 @@ describe("insertKurikulum", () => {
               (SELECT count(*)::int FROM materi) materi`,
     );
     expect(periods).toBe(1);
-    expect(targets).toBe(KURIKULUM_OKTOBER_2026.targets.length);
+    // Setiap target dibuat untuk tiap jenjang sasaran (Remaja & Pra-Nikah).
+    expect(targets).toBe(KURIKULUM_OKTOBER_2026.targets.length * KURIKULUM_OKTOBER_2026.jenjang.length);
     expect(materi).toBe(KURIKULUM_OKTOBER_2026.targets.filter((t) => t.materi).length);
 
     const [bacaan] = await q<{ range_from: number; range_to: number }>(

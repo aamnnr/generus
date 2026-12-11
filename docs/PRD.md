@@ -47,11 +47,10 @@ Catatan:
 - **Jenjang** (saat ini; tetap dapat dikonfigurasi Superadmin):
   - **Balita** — belum sekolah. Tanpa kategori. **Hanya didata** (sensus jamaah): tidak menjadi sasaran agenda/presensi, tidak punya target & capaian, tidak dicetak kartu QR (`jenjang.ikut_kegiatan = false`).
   - **Caberawit** — PAUD/TK sampai kelas 6 SD, dengan kategori **PAUD/TK** dan **SD**.
-  - **Pra Remaja** — generus yang masih sekolah SLTP. Tanpa kategori.
-  - **Remaja**, dengan kategori:
-    - **Pelajar** — masih sekolah/kuliah.
-    - **Mandiri** — sudah tidak sekolah (bekerja, dll.).
-  Target kurikulum dapat ditetapkan per jenjang, atau khusus satu kategori Remaja (mis. hanya Remaja Mandiri).
+  - **Pra-Remaja** — sekolah SLTP. Tanpa kategori.
+  - **Remaja** — sekolah SLTA. Tanpa kategori.
+  - **Pra-Nikah** — sudah lulus SLTA (kerja/kuliah). Tanpa kategori.
+  Sekolah hanya membantu pengelompokan saat kenaikan jenjang. Target kurikulum dapat ditetapkan per jenjang, atau khusus satu kategori Caberawit (mis. hanya SD).
 - **Status generus**:
   - `aktif` — dihitung dalam presensi & target. Tidak ada batas usia: generus tetap aktif sampai menikah.
   - `pindah_sambung` — pindah tempat tinggal ke luar cakupan daerah; tidak lagi dihitung, data historis disimpan.
@@ -61,7 +60,7 @@ Catatan:
 - **Agenda**: kegiatan pengajian milik satu unit. Peserta yang diharapkan = generus di unit tersebut beserta turunannya, bisa difilter jenjang/jenis kelamin.
 - **Periode target**: mengikuti dokumen Tim Kurikulum PPG, mis. "Periode Bulan Oktober" = 5 Okt – 7 Nov 2026, bagian dari Semester 1. Periode punya tanggal mulai & selesai sendiri, **bukan** bulan kalender.
 - **Struktur target**: Aspek → Mata pelajaran → Materi, plus teks *strategi pembelajaran*. Aspek: **Alim** (bacaan, keilmuan/makna, hafalan), **Faqih** (kefahaman agama, praktik ibadah), **Akhlaqul Karimah** (akhlaq, tata krama), **Mandiri** (kemandirian, olahraga & seni).
-- **Dokumen target per jenjang**: Pra Remaja dan Remaja punya target masing-masing; Remaja Pelajar & Mandiri memakai target yang sama. Materi bisa khusus putra atau putri, dan bisa ditandai *pilihan/extra* (tidak dihitung dalam persentase capaian).
+- **Dokumen target per jenjang**: Tiap jenjang (Caberawit, Pra-Remaja, Remaja, Pra-Nikah) punya target masing-masing. Materi bisa khusus putra atau putri, dan bisa ditandai *pilihan/extra* (tidak dihitung dalam persentase capaian).
 - **Pustaka materi**: materi yang berulang (menjaga hafalan, dalil, doa — lengkap dengan teks Arab, terjemahan, sumber) disimpan sekali dan dipilih ulang tiap periode.
 - **Lintasan kitab**: progres berurutan yang diukur posisi, mis. *Bacaan Al-Qur'an* dan *Makna Al-Qur'an* (posisi = surat:ayat), *Makna Hadist K. Janaiz* (posisi = halaman). Target kitab berupa rentang, mis. Al-Baqarah 253 s.d. Ali Imran 91.
 - **Capaian** — cara penilaian ditentukan Tim Kurikulum per materi:
@@ -76,9 +75,9 @@ Catatan:
 - F-02 Admin Kelompok mengelola data generus (CRUD, import CSV/Excel). Mutasi antar kelompok dalam daerah dilakukan Admin Desa/Daerah, dengan riwayat.
 - F-03 Sistem membuat kode QR unik per generus; kartu QR bisa dicetak massal (PDF, 8–10 kartu per A4).
 - F-04 Jenjang & kategori dikonfigurasi Superadmin. Perpindahan jenjang/kategori dilakukan admin, dibantu pengingat di awal tahun ajaran (Juli):
-  - Balita yang masuk PAUD/TK → Caberawit PAUD/TK; lulus TK → Caberawit SD; lulus kelas 6 → Pra Remaja.
-  - Pra Remaja yang lulus SLTP → Remaja Pelajar (atau Remaja Mandiri bila tidak melanjutkan sekolah).
-  - Remaja Pelajar yang selesai sekolah/kuliah → Remaja Mandiri.
+  - Balita yang masuk PAUD/TK → Caberawit PAUD/TK; lulus TK → Caberawit SD; lulus kelas 6 → Pra-Remaja.
+  - Pra-Remaja yang lulus SLTP → Remaja.
+  - Remaja yang lulus SLTA (kerja/kuliah) → Pra-Nikah.
   Admin dapat memproses kenaikan secara massal (centang beberapa generus → ubah jenjang/kategori).
 - F-05 Admin Kelompok menandai generus **Menikah** atau **Pindah Sambung** (dengan tanggal & keterangan, mis. daerah tujuan). Sejak tanggal itu generus keluar dari sasaran agenda dan target, kartu QR-nya nonaktif, tetapi riwayat presensi & capaian tetap tersimpan dan tampil di laporan periode sebelumnya.
 
@@ -134,7 +133,7 @@ Status presensi: `hadir`, `terlambat`, `izin`, `sakit`, `alpa`.
 
 Alasan tidak memilih alternatif lain:
 - *Admin desa input manual* → tidak skala untuk ratusan peserta.
-- *Self check-in generus sejak awal* → tidak semua generus (terutama pra remaja) punya/membawa HP; rawan titip absen.
+- *Self check-in generus sejak awal* → tidak semua generus (terutama Pra-Remaja) punya/membawa HP; rawan titip absen.
 - *NFC/RFID* → butuh perangkat khusus dan tidak didukung di iPhone via web.
 - *Pengenalan wajah* → isu privasi data anak, biaya dan akurasi.
 
@@ -143,7 +142,7 @@ Alasan tidak memilih alternatif lain:
 | # | Topik | Keputusan |
 |---|-------|-----------|
 | 1 | Input target kurikulum | Peran tersendiri **Tim Kurikulum PPG** di tingkat daerah |
-| 2 | Jenjang | Balita (hanya didata); Caberawit (PAUD/TK & SD); Pra Remaja (SLTP, tanpa kategori); Remaja (Pelajar & Mandiri) — dapat dikonfigurasi |
+| 2 | Jenjang | Balita (hanya didata); Caberawit (PAUD/TK & SD); Pra-Remaja (SLTP); Remaja (SLTA); Pra-Nikah (lulus SLTA, kerja/kuliah) — dapat dikonfigurasi |
 | 3 | Progres kitab | Dicatat per generus |
 | 4 | Kyai | Hanya melihat (read-only) |
 | 5 | Cakupan | Satu daerah (single-tenant). Pohon wilayah tetap berakar di "Daerah" agar bisa diperluas kelak |

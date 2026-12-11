@@ -19,8 +19,10 @@ const ctx: ImportContext = {
     { id: "k-w1", name: "Inti", desaName: "Wonosari" },
   ],
   jenjang: [
-    { id: "j-pr", name: "Pra Remaja", kategori: [] },
-    { id: "j-r", name: "Remaja", kategori: [{ id: "k-pel", name: "Pelajar" }, { id: "k-man", name: "Mandiri" }] },
+    { id: "j-c", name: "Caberawit", kategori: [{ id: "k-paud", name: "PAUD/TK" }, { id: "k-sd", name: "SD" }] },
+    { id: "j-pr", name: "Pra-Remaja", kategori: [] },
+    { id: "j-r", name: "Remaja", kategori: [] },
+    { id: "j-pn", name: "Pra-Nikah", kategori: [] },
   ],
   existingKeys: new Set([duplicateKey("k-s1", "Sudah Ada", "2010-01-01")]),
 };
@@ -58,12 +60,25 @@ describe("validateRows", () => {
   });
 
   it("menerima baris valid dan mengisi id kelompok/jenjang/kategori", () => {
-    const r = run([1, " Siti  Aminah ", "p", "14/03/2008", "sukamaju / sukamaju 1", "remaja", "pelajar", "SMA 1", "Bpk. X", "0812 3456 7890"]);
+    const r = run([1, " Siti  Aminah ", "p", "14/03/2016", "sukamaju / sukamaju 1", "caberawit", "sd", "SDN 1", "Bpk. X", "0812 3456 7890"]);
     expect(r.rows[0]).toMatchObject({
       row: 2,
       status: "ok",
-      data: { name: "Siti Aminah", gender: "P", birthDate: "2008-03-14", kelompokId: "k-s1", jenjangId: "j-r", kategoriId: "k-pel", guardianPhone: "081234567890" },
+      data: { name: "Siti Aminah", gender: "P", birthDate: "2016-03-14", kelompokId: "k-s1", jenjangId: "j-c", kategoriId: "k-sd", guardianPhone: "081234567890" },
     });
+  });
+
+  it("berkas lama: Remaja Pelajar → Remaja, Remaja Mandiri → Pra-Nikah; ejaan Pra Remaja diterima", () => {
+    const r = run(
+      [1, "Ahmad Satu", "L", 40616, "Sukamaju 2", "Remaja", "Pelajar"],
+      [2, "Budi Dua", "L", 40616, "Sukamaju 2", "Remaja", "Mandiri"],
+      [3, "Candra Tiga", "L", 40616, "Sukamaju 2", "Pra Remaja"],
+    );
+    expect(r.rows.map((x) => [x.status, x.data?.jenjangId, x.data?.kategoriId])).toEqual([
+      ["ok", "j-r", null],
+      ["ok", "j-pn", null],
+      ["ok", "j-pr", null],
+    ]);
   });
 
   it("kolom Status opsional: kosong = aktif, Merantau diterima, nilai lain ditolak", () => {
@@ -90,8 +105,8 @@ describe("validateRows", () => {
 
   it("menolak aturan jenjang/kategori, kelompok di luar lingkup, dan data wajib kosong", () => {
     const msgs = run(
-      [1, "R1", "L", 40616, "Sukamaju / Sukamaju 1", "Remaja", null],
-      [2, "R2", "L", 40616, "Sukamaju / Sukamaju 1", "Pra Remaja", "Pelajar"],
+      [1, "R1", "L", 40616, "Sukamaju / Sukamaju 1", "Caberawit", null],
+      [2, "R2", "L", 40616, "Sukamaju / Sukamaju 1", "Pra-Remaja", "SD"],
       [3, "R3", "L", 40616, "Desa Lain / Kelompok X", "Pra Remaja"],
       [4, "R4", "X", 40616, "Sukamaju / Sukamaju 1", "Pra Remaja"],
       [5, "R5", "L", "bukan tanggal", "Sukamaju / Sukamaju 1", "Pra Remaja"],

@@ -42,7 +42,7 @@ beforeAll(async () => {
   await grantRole(db, u.adminDesaA, unit.desaA, "admin");
   await grantRole(db, u.kyaiKelA1, unit.kelA1, "kyai");
 
-  const pra = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra Remaja'`)).rows[0].id;
+  const pra = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra-Remaja'`)).rows[0].id;
   for (const [key, kel] of [["a1", unit.kelA1], ["a1b", unit.kelA1], ["b1", unit.kelB1]] as const) {
     g[key] = (await db.query<{ id: string }>(
       `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id) VALUES ($1, $2, 'L', '2012-01-01', $3) RETURNING id`,

@@ -101,7 +101,7 @@ describe("akun & peran", () => {
 describe("data & audit", () => {
   it("superadmin sistem melihat generus semua daerah tanpa peran di sana", async () => {
     const kelB = (await db.query<{ id: string }>(`INSERT INTO units (level, name, parent_id) VALUES ('kelompok', 'Kel B', $1) RETURNING id`, [unit.desaB])).rows[0].id;
-    const j = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra Remaja'`)).rows[0].id;
+    const j = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra-Remaja'`)).rows[0].id;
     await db.query(`INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id) VALUES ($1, 'Generus B', 'L', '2012-01-01', $2)`, [kelB, j]);
     const sys = await asUser(db, u.sistem, () => db.query(`SELECT name FROM generus`));
     const sa = await asUser(db, u.superA, () => db.query(`SELECT name FROM generus`));

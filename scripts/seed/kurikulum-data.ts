@@ -39,8 +39,8 @@ export interface SeedPeriod {
   semester: string;
   startsOn: string;
   endsOn: string;
-  /** Nama jenjang sasaran (tanpa kategori = Pelajar & Mandiri sama). */
-  jenjang: string;
+  /** Nama jenjang sasaran; tiap target dibuat untuk setiap jenjang ini. */
+  jenjang: string[];
   kitab: SeedKitab[];
   targets: SeedTarget[];
 }
@@ -62,7 +62,7 @@ export const KURIKULUM_OKTOBER_2026: SeedPeriod = {
   semester: "1 - 2026",
   startsOn: "2026-10-05",
   endsOn: "2026-11-07",
-  jenjang: "Remaja",
+  jenjang: ["Remaja", "Pra-Nikah"],
   kitab: [
     // Bacaan & Makna Al-Qur'an sudah ada dari migrasi; Total K. Janaiz perkiraan — sesuaikan dengan kitab asli.
     { title: "Makna Hadist K. Janaiz", unit: "halaman", total: 100, sortOrder: 3 },

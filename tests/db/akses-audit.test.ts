@@ -37,7 +37,7 @@ beforeAll(async () => {
   await grantRole(db, u.superA, unit.daerahA, "superadmin");
   await grantRole(db, u.adminDesaA, unit.desaA, "admin");
   await grantRole(db, u.adminKelA1, unit.kelA1, "admin");
-  const pra = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra Remaja'`)).rows[0].id;
+  const pra = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra-Remaja'`)).rows[0].id;
   for (const [k, kel] of [["a1", unit.kelA1], ["a2", unit.kelA2]] as const) {
     g[k] = (
       await db.query<{ id: string }>(

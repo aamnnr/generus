@@ -39,9 +39,9 @@ export function buildImportWorkbook(n: number, opts: { withErrors?: boolean; see
     ]);
   if (opts.withErrors) {
     rows.push(
-      [rows.length + 1, "Baris Tanpa Kategori", "L", toSerial("2008-01-01"), wilayah[0].join(" / "), "Remaja", null, null, null, null, null],
-      [rows.length + 2, "Baris Kelompok Salah", "P", toSerial("2012-01-01"), "Desa Antah / Berantah", "Pra Remaja", null, null, null, null, null],
-      [rows.length + 3, "Baris Tanggal Salah", "P", "31/02/2012", wilayah[0].join(" / "), "Pra Remaja", null, null, null, null, null],
+      [rows.length + 1, "Baris Tanpa Kategori", "L", toSerial("2018-01-01"), wilayah[0].join(" / "), "Caberawit", null, null, null, null, null],
+      [rows.length + 2, "Baris Kelompok Salah", "P", toSerial("2012-01-01"), "Desa Antah / Berantah", "Pra-Remaja", null, null, null, null, null],
+      [rows.length + 3, "Baris Tanggal Salah", "P", "31/02/2012", wilayah[0].join(" / "), "Pra-Remaja", null, null, null, null, null],
       rows[0].slice(),
     );
   }

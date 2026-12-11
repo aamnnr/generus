@@ -12,7 +12,7 @@ let agenda: string;
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 async function addGenerus(key: string, kelompokId: string) {
-  const pra = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra Remaja'`)).rows[0].id;
+  const pra = (await db.query<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Pra-Remaja'`)).rows[0].id;
   g[key] = (
     await db.query<{ id: string }>(
       `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id) VALUES ($1, $2, 'L', '2011-01-01', $3) RETURNING id`,

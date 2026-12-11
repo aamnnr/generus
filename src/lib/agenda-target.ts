@@ -1,5 +1,5 @@
-// Sasaran agenda dipilih per "segmen" (Pra Remaja, Remaja Pelajar, Remaja
-// Mandiri) lalu disimpan sebagai target_jenjang_ids + target_kategori_ids.
+// Sasaran agenda dipilih per "segmen" (mis. Caberawit SD, Pra-Remaja, Pra-Nikah)
+// lalu disimpan sebagai target_jenjang_ids + target_kategori_ids.
 // Aturan di database: kategori hanya menyaring generus yang punya kategori.
 
 export interface JenjangRef {

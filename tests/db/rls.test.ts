@@ -9,8 +9,8 @@ const u = {} as Record<
 >;
 const unit = {} as Record<"daerah" | "desaA" | "desaB" | "kelA1" | "kelA2" | "kelB1", string>;
 let praRemaja: string;
-let remaja: string;
-let pelajar: string;
+let caberawit: string;
+let sd: string;
 
 async function addGenerus(kelompokId: string, name: string) {
   const res = await db.query<{ id: string }>(
@@ -52,9 +52,9 @@ beforeAll(async () => {
   await grantRole(db, u.adminKelB1, unit.kelB1, "admin");
 
   const j = await db.query<{ name: string; id: string }>(`SELECT name, id FROM jenjang`);
-  praRemaja = j.rows.find((r) => r.name === "Pra Remaja")!.id;
-  remaja = j.rows.find((r) => r.name === "Remaja")!.id;
-  pelajar = (await db.query<{ id: string }>(`SELECT id FROM jenjang_kategori WHERE name = 'Pelajar'`)).rows[0].id;
+  praRemaja = j.rows.find((r) => r.name === "Pra-Remaja")!.id;
+  caberawit = j.rows.find((r) => r.name === "Caberawit")!.id;
+  sd = (await db.query<{ id: string }>(`SELECT id FROM jenjang_kategori WHERE name = 'SD'`)).rows[0].id;
 
   await addGenerus(unit.kelA1, "Generus A1");
   await addGenerus(unit.kelA2, "Generus A2");
@@ -156,21 +156,21 @@ describe("hak tulis generus", () => {
 });
 
 describe("aturan jenjang & status", () => {
-  it("Remaja wajib punya kategori", async () => {
+  it("Caberawit wajib punya kategori", async () => {
     await expect(
       db.query(
-        `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id) VALUES ($1, 'R', 'P', '2008-01-01', $2)`,
-        [unit.kelA1, remaja],
+        `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id) VALUES ($1, 'C', 'P', '2017-01-01', $2)`,
+        [unit.kelA1, caberawit],
       ),
     ).rejects.toThrow(/Kategori wajib/);
   });
 
-  it("Pra Remaja tidak memakai kategori", async () => {
+  it("Pra-Remaja tidak memakai kategori", async () => {
     await expect(
       db.query(
         `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id, kategori_id)
          VALUES ($1, 'PR', 'P', '2012-01-01', $2, $3)`,
-        [unit.kelA1, praRemaja, pelajar],
+        [unit.kelA1, praRemaja, sd],
       ),
     ).rejects.toThrow(/tidak memakai kategori/);
   });

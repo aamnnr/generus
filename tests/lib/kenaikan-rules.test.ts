@@ -22,16 +22,20 @@ describe("kalender tahun ajaran", () => {
 });
 
 describe("isSuggested", () => {
-  it("Pra Remaja: usia ≥ 15 per 1 Juli, atau tercatat kelas 9", () => {
-    expect(isSuggested("pra-ke-pelajar", { birthDate: "2011-06-30", school: null }, juli)).toBe(true);
-    expect(isSuggested("pra-ke-pelajar", { birthDate: "2012-01-01", school: "SMP 3 kelas 8" }, juli)).toBe(false);
-    expect(isSuggested("pra-ke-mandiri", { birthDate: "2012-01-01", school: "SMPN 1 Kelas 9" }, juli)).toBe(true);
+  it("Pra-Remaja: usia ≥ 15 per 1 Juli, atau tercatat kelas 9", () => {
+    expect(isSuggested("pra-ke-remaja", { birthDate: "2011-06-30", school: null }, juli)).toBe(true);
+    expect(isSuggested("pra-ke-remaja", { birthDate: "2012-01-01", school: "SMP 3 kelas 8" }, juli)).toBe(false);
+    expect(isSuggested("pra-ke-remaja", { birthDate: "2012-01-01", school: "SMPN 1 Kelas 9" }, juli)).toBe(true);
   });
-  it("Pelajar → Mandiri: usia ≥ 23, lulus, atau semester akhir", () => {
-    expect(isSuggested("pelajar-ke-mandiri", { birthDate: "2003-01-01", school: null }, juli)).toBe(true);
-    expect(isSuggested("pelajar-ke-mandiri", { birthDate: "2007-01-01", school: "SMA 2 kelas 12" }, juli)).toBe(false);
-    expect(isSuggested("pelajar-ke-mandiri", { birthDate: "2004-05-05", school: "Kuliah semester 8" }, juli)).toBe(true);
-    expect(isSuggested("pelajar-ke-mandiri", { birthDate: "2005-05-05", school: "Kuliah semester 3" }, juli)).toBe(false);
+  it("Remaja → Pra-Nikah: lulus SLTA (kuliah/kerja/lulus), kelas 12 hanya Juli–Agustus, tanpa keterangan usia ≥ 18", () => {
+    const nov = new Date(2026, 10, 9);
+    expect(isSuggested("remaja-ke-pranikah", { birthDate: "2008-01-01", school: null }, juli)).toBe(true);
+    expect(isSuggested("remaja-ke-pranikah", { birthDate: "2009-01-01", school: null }, juli)).toBe(false);
+    expect(isSuggested("remaja-ke-pranikah", { birthDate: "2007-01-01", school: "SMA 2 kelas 11" }, juli)).toBe(false);
+    expect(isSuggested("remaja-ke-pranikah", { birthDate: "2008-05-05", school: "SMA 2 kelas 12" }, juli)).toBe(true);
+    expect(isSuggested("remaja-ke-pranikah", { birthDate: "2008-05-05", school: "SMA 2 kelas 12" }, nov)).toBe(false);
+    expect(isSuggested("remaja-ke-pranikah", { birthDate: "2009-05-05", school: "Kuliah UNS semester 1" }, nov)).toBe(true);
+    expect(isSuggested("remaja-ke-pranikah", { birthDate: "2009-05-05", school: "Bekerja di Solo" }, nov)).toBe(true);
   });
 });
 
@@ -50,9 +54,9 @@ describe("kelas dari kolom sekolah", () => {
   });
 });
 
-describe("Pra Remaja: hanya yang lulus kelas 9 yang naik", () => {
+describe("Pra-Remaja: hanya yang lulus kelas 9 yang naik", () => {
   const nov = new Date(2026, 10, 9);
-  const s = (school: string | null, birthDate = "2011-03-01", d = juli) => suggestPromotion("pra-ke-pelajar", { birthDate, school }, d);
+  const s = (school: string | null, birthDate = "2011-03-01", d = juli) => suggestPromotion("pra-ke-remaja", { birthDate, school }, d);
   it("kelas 7 dan 8 tidak disarankan walau usianya sudah 15", () => {
     expect(s("SMPN 1 kelas 7")).toEqual({ suggested: false, reason: "tercatat kelas 7" });
     expect(s("SMPN 1 kelas 8").suggested).toBe(false);
@@ -74,9 +78,9 @@ describe("Pra Remaja: hanya yang lulus kelas 9 yang naik", () => {
   });
 });
 
-describe("Pelajar → Mandiri", () => {
-  it("masih SMA tidak disarankan walau usia sudah lewat", () => {
-    expect(suggestPromotion("pelajar-ke-mandiri", { birthDate: "2002-01-01", school: "SMK kelas 12" }, juli)).toEqual({ suggested: false, reason: "masih kelas 12" });
+describe("Remaja → Pra-Nikah", () => {
+  it("masih kelas 10–11 tidak disarankan walau usia sudah lewat", () => {
+    expect(suggestPromotion("remaja-ke-pranikah", { birthDate: "2002-01-01", school: "SMK kelas 11" }, juli)).toEqual({ suggested: false, reason: "tercatat kelas 11" });
   });
 });
 
@@ -92,7 +96,7 @@ describe("kenaikan Caberawit & Balita", () => {
     expect(gradeFromSchool("SDN 2 Cawas")).toBeNull();
   });
 
-  it("SD → Pra Remaja: kelas 1–5 tidak, kelas 6 hanya Juli–Agustus, SMP ya, tanpa kelas usia ≥ 12", () => {
+  it("SD → Pra-Remaja: kelas 1–5 tidak, kelas 6 hanya Juli–Agustus, SMP ya, tanpa kelas usia ≥ 12", () => {
     expect(s("sd-ke-pra", "2013-01-01", "SDN 1 kelas 5").suggested).toBe(false);
     expect(s("sd-ke-pra", "2014-01-01", "SDN 1 kelas 6").suggested).toBe(false);
     expect(s("sd-ke-pra", "2014-01-01", "SDN 1 kelas 6", jul).suggested).toBe(true);
@@ -115,7 +119,7 @@ describe("kenaikan Caberawit & Balita", () => {
   });
 
   it("label segmen tanpa kategori", () => {
-    expect(segmentLabel({ jenjang: "Pra Remaja", kategori: null })).toBe("Pra Remaja");
+    expect(segmentLabel({ jenjang: "Pra-Remaja", kategori: null })).toBe("Pra-Remaja");
     expect(segmentLabel({ jenjang: "Caberawit", kategori: "SD" })).toBe("Caberawit SD");
   });
 });

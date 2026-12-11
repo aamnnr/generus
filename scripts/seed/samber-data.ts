@@ -68,10 +68,10 @@ function estimate(key: string): { jenjang: SeedJenjang; kategori: SeedKategori; 
   const day = 1 + ((h >>> 8) % 28);
   const month = 1 + ((h >>> 13) % 12);
   const pad = (n: number) => String(n).padStart(2, "0");
-  // ±35% Pra Remaja (usia SLTP), ±45% Remaja Pelajar, ±20% Remaja Mandiri.
-  if (r < 35) return { jenjang: "Pra Remaja", kategori: null, birthDate: `${2011 + ((h >>> 17) % 3)}-${pad(month)}-${pad(day)}` };
-  if (r < 80) return { jenjang: "Remaja", kategori: "Pelajar", birthDate: `${2007 + ((h >>> 17) % 4)}-${pad(month)}-${pad(day)}` };
-  return { jenjang: "Remaja", kategori: "Mandiri", birthDate: `${2000 + ((h >>> 17) % 7)}-${pad(month)}-${pad(day)}` };
+  // ±35% Pra-Remaja (usia SLTP), ±45% Remaja (SLTA), ±20% Pra-Nikah (lulus SLTA).
+  if (r < 35) return { jenjang: "Pra-Remaja", kategori: null, birthDate: `${2011 + ((h >>> 17) % 3)}-${pad(month)}-${pad(day)}` };
+  if (r < 80) return { jenjang: "Remaja", kategori: null, birthDate: `${2007 + ((h >>> 17) % 4)}-${pad(month)}-${pad(day)}` };
+  return { jenjang: "Pra-Nikah", kategori: null, birthDate: `${2000 + ((h >>> 17) % 7)}-${pad(month)}-${pad(day)}` };
 }
 
 /** "JURANG KAJONG SELATAN" → "Jurang Kajong Selatan". */

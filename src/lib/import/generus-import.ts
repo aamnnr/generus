@@ -209,12 +209,16 @@ export function validateRows(sheetRows: unknown[][], ctx: ImportContext): Import
       rows.push(fail("Kelompok tidak ditemukan atau di luar lingkup Anda"));
       continue;
     }
-    const j = ctx.jenjang.find((x) => norm(x.name).replace(/[^a-z]/g, "") === norm(get("jenjang")).replace(/[^a-z]/g, ""));
+    const katRaw = norm(get("kategori"));
+    const slug = (v: string) => norm(v).replace(/[^a-z]/g, "");
+    // Berkas lama: "Remaja" + kategori Mandiri kini jenjang Pra-Nikah; Pelajar cukup "Remaja".
+    const legacy = slug(String(get("jenjang") ?? "")) === "remaja" && (katRaw === "mandiri" || katRaw === "pelajar");
+    const jenjangName = legacy && katRaw === "mandiri" ? "Pra-Nikah" : String(get("jenjang") ?? "");
+    const j = ctx.jenjang.find((x) => slug(x.name) === slug(jenjangName));
     if (!j) {
       rows.push(fail(`Jenjang harus salah satu dari: ${ctx.jenjang.map((x) => x.name).join(", ")}`));
       continue;
     }
-    const katRaw = norm(get("kategori"));
     let kategoriId: string | null = null;
     if (j.kategori.length > 0) {
       const k = j.kategori.find((x) => norm(x.name) === katRaw);
@@ -223,7 +227,7 @@ export function validateRows(sheetRows: unknown[][], ctx: ImportContext): Import
         continue;
       }
       kategoriId = k.id;
-    } else if (katRaw) {
+    } else if (katRaw && !legacy) {
       rows.push(fail(`${j.name} tidak memakai kategori; kosongkan kolom Kategori`));
       continue;
     }

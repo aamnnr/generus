@@ -3,8 +3,9 @@ import { fakerID_ID as faker } from "@faker-js/faker";
 // Pembuat data contoh untuk development. Murni (tanpa DB) supaya bisa dites
 // dan dipakai ulang, mis. untuk mengekspor ke format template Excel.
 
-export type SeedJenjang = "Pra Remaja" | "Remaja";
-export type SeedKategori = "Pelajar" | "Mandiri" | null;
+export type SeedJenjang = "Pra-Remaja" | "Remaja" | "Pra-Nikah";
+/** Jenjang contoh tidak memakai kategori (kategori hanya untuk Caberawit). */
+export type SeedKategori = null;
 
 export interface SeedGenerus {
   name: string;
@@ -74,23 +75,22 @@ function makeGenerus(ref: Date): SeedGenerus {
   let school: string | null;
 
   if (roll < 0.35) {
-    jenjang = "Pra Remaja";
+    jenjang = "Pra-Remaja";
     kategori = null;
     birthDate = birthDateForAge(ref, 12, 15);
     school = `SMP ${faker.number.int({ min: 1, max: 12 })} kelas ${faker.number.int({ min: 7, max: 9 })}`;
-  } else if (roll < 0.7) {
+  } else if (roll < 0.65) {
     jenjang = "Remaja";
-    kategori = "Pelajar";
-    const kuliah = faker.datatype.boolean({ probability: 0.4 });
-    birthDate = kuliah ? birthDateForAge(ref, 18, 23) : birthDateForAge(ref, 15, 18);
-    school = kuliah
-      ? `Kuliah semester ${faker.number.int({ min: 1, max: 8 })}`
-      : `SMA ${faker.number.int({ min: 1, max: 8 })} kelas ${faker.number.int({ min: 10, max: 12 })}`;
+    kategori = null;
+    birthDate = birthDateForAge(ref, 15, 18);
+    school = `SMA ${faker.number.int({ min: 1, max: 8 })} kelas ${faker.number.int({ min: 10, max: 12 })}`;
   } else {
-    jenjang = "Remaja";
-    kategori = "Mandiri";
-    birthDate = birthDateForAge(ref, 18, 30);
-    school = null;
+    // Lulus SLTA: kuliah atau bekerja.
+    jenjang = "Pra-Nikah";
+    kategori = null;
+    const kuliah = faker.datatype.boolean({ probability: 0.4 });
+    birthDate = kuliah ? birthDateForAge(ref, 18, 23) : birthDateForAge(ref, 18, 30);
+    school = kuliah ? `Kuliah semester ${faker.number.int({ min: 1, max: 8 })}` : null;
   }
 
   return {
