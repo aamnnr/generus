@@ -71,7 +71,10 @@ beforeAll(async () => {
   )).rows;
   j.pra = rows.find((r) => r.jn === "Pra-Remaja")!.jid;
   j.remaja = rows.find((r) => r.jn === "Remaja")!.jid;
-  j.sd = rows.find((r) => r.kn === "SD")!.kid!;
+  // Tidak ada kategori bawaan lagi; kategori uji di Balita untuk memeriksa aturan kecocokan.
+  j.sd = (await one<{ id: string }>(
+    `INSERT INTO jenjang_kategori (jenjang_id, name, sort_order) SELECT id, 'Uji', 1 FROM jenjang WHERE name = 'Balita' RETURNING id`,
+  )).id;
   quran = (await one<{ id: string }>(`SELECT id FROM kitab WHERE title = 'Bacaan Al-Qur''an'`)).id;
 
   await addGenerus("a1-putra", unit.kelA1);

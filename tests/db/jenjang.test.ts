@@ -4,11 +4,11 @@ import type { PGlite } from "@electric-sql/pglite";
 import { asUser, createTestDb, createUnit, createUser, grantRole, migrationFiles } from "./harness";
 
 // Jenjang Balita (hanya didata) & Caberawit (PAUD/TK, SD) — migrasi 0021/0022;
-// Pra-Remaja (SLTP), Remaja (SLTA), Pra-Nikah (lulus SLTA) — migrasi 0026.
+// Pra-Remaja (SLTP), Remaja (SLTA), Pra-Nikah (lulus SLTA) — migrasi 0026; tanpa kategori — 0027.
 
 let db: PGlite;
 const unit = {} as Record<"daerah" | "desa" | "kel", string>;
-const j = {} as Record<"balita" | "caberawit" | "pra" | "remaja" | "pranikah" | "paud" | "sd", string>;
+const j = {} as Record<"balita" | "caberawit" | "pra" | "remaja" | "pranikah", string>;
 let admin: string;
 
 async function addGenerus(name: string, jenjangId: string, kategoriId: string | null) {
@@ -44,19 +44,15 @@ beforeAll(async () => {
     `SELECT j.name jn, j.id jid, k.name kn, k.id kid FROM jenjang j LEFT JOIN jenjang_kategori k ON k.jenjang_id = j.id`,
   )).rows;
   const jid = (n: string) => rows.find((r) => r.jn === n)!.jid;
-  const kid = (n: string) => rows.find((r) => r.kn === n)!.kid!;
   Object.assign(j, {
     balita: jid("Balita"),
     caberawit: jid("Caberawit"),
     pra: jid("Pra-Remaja"),
     remaja: jid("Remaja"),
     pranikah: jid("Pra-Nikah"),
-    paud: kid("PAUD/TK"),
-    sd: kid("SD"),
   });
   await addGenerus("balita", j.balita, null);
-  await addGenerus("paud", j.caberawit, j.paud);
-  await addGenerus("sd", j.caberawit, j.sd);
+  await addGenerus("caberawit", j.caberawit, null);
   await addGenerus("pra", j.pra, null);
   await addGenerus("remaja", j.remaja, null);
   await addGenerus("pranikah", j.pranikah, null);
@@ -74,26 +70,20 @@ describe("jenjang Balita & Caberawit", () => {
     ]);
   });
 
-  it("kategori hanya untuk Caberawit (PAUD/TK, SD)", async () => {
-    const r = await db.query<{ jn: string; kn: string }>(
-      `SELECT j.name jn, k.name kn FROM jenjang_kategori k JOIN jenjang j ON j.id = k.jenjang_id ORDER BY k.sort_order`,
-    );
-    expect(r.rows).toEqual([
-      { jn: "Caberawit", kn: "PAUD/TK" },
-      { jn: "Caberawit", kn: "SD" },
-    ]);
+  it("tidak ada sub-kategori: jenjang saja sudah cukup", async () => {
+    expect((await db.query(`SELECT 1 FROM jenjang_kategori`)).rows).toEqual([]);
   });
 
   it("agenda 'semua jenjang' memuat Caberawit s.d. Pra-Nikah, tidak pernah Balita", async () => {
-    expect(await targets(await addAgenda())).toEqual(["paud", "pra", "pranikah", "remaja", "sd"]);
+    expect(await targets(await addAgenda())).toEqual(["caberawit", "pra", "pranikah", "remaja"]);
   });
 
   it("Balita tetap bukan sasaran walau jenjangnya dipilih langsung", async () => {
-    expect(await targets(await addAgenda([j.balita, j.caberawit]))).toEqual(["paud", "sd"]);
+    expect(await targets(await addAgenda([j.balita, j.caberawit]))).toEqual(["caberawit"]);
   });
 
-  it("agenda khusus Caberawit SD", async () => {
-    expect(await targets(await addAgenda([j.caberawit], [j.sd]))).toEqual(["sd"]);
+  it("agenda khusus Caberawit", async () => {
+    expect(await targets(await addAgenda([j.caberawit]))).toEqual(["caberawit"]);
   });
 
   it("presensi untuk Balita ditolak", async () => {
@@ -223,6 +213,53 @@ describe("migrasi 0026: Remaja Pelajar/Mandiri → Remaja & Pra-Nikah", () => {
     expect(await sasaran(aPelajar)).toEqual(["sma", "smp"]);
     expect(await sasaran(aMandiri)).toEqual(["kerja", "kuliah"]);
     expect((await one<{ n: number }>(`SELECT count(*)::int n FROM agendas WHERE cardinality(target_kategori_ids) > 0`)).n).toBe(0);
+    await old.close();
+  }, 120_000);
+});
+
+describe("migrasi 0027: Caberawit tanpa PAUD/TK & SD", () => {
+  it("mengosongkan kategori generus, target, dan sasaran agenda, lalu menghapus semua kategori", async () => {
+    const old = await createTestDb({ before: "0027_tanpa_kategori" });
+    const one = async <T>(sql: string, params: unknown[] = []) => (await old.query<T>(sql, params)).rows[0];
+    const d = (await one<{ id: string }>(`INSERT INTO units (level, name) VALUES ('daerah', 'X') RETURNING id`)).id;
+    const ds = (await one<{ id: string }>(`INSERT INTO units (level, name, parent_id) VALUES ('desa', 'Y', $1) RETURNING id`, [d])).id;
+    const kel = (await one<{ id: string }>(`INSERT INTO units (level, name, parent_id) VALUES ('kelompok', 'Z', $1) RETURNING id`, [ds])).id;
+    const cab = (await one<{ id: string }>(`SELECT id FROM jenjang WHERE name = 'Caberawit'`)).id;
+    const kt = (n: string) => one<{ id: string }>(`SELECT id FROM jenjang_kategori WHERE name = $1`, [n]).then((r) => r.id);
+    const [paud, sd] = [await kt("PAUD/TK"), await kt("SD")];
+    const gen = async (name: string, kategori: string) =>
+      (await one<{ id: string }>(
+        `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id, kategori_id) VALUES ($1, $2, 'L', '2018-01-01', $3, $4) RETURNING id`,
+        [kel, name, cab, kategori],
+      )).id;
+    await gen("tk", paud);
+    await gen("sd", sd);
+    const period = (await one<{ id: string }>(
+      `INSERT INTO curriculum_periods (name, semester, starts_on, ends_on, published_at) VALUES ('P', 'ganjil', '2026-07-01', '2026-12-31', now()) RETURNING id`,
+    )).id;
+    const materi = (await one<{ id: string }>(`INSERT INTO materi (aspek, mapel, title) VALUES ('alim', 'M', 'doa') RETURNING id`)).id;
+    await old.query(`INSERT INTO period_targets (period_id, jenjang_id, kategori_id, aspek, mapel, materi_id) VALUES ($1, $2, $3, 'alim', 'M', $4)`, [period, cab, sd, materi]);
+    const agenda = (await one<{ id: string }>(
+      `INSERT INTO agendas (unit_id, title, starts_at, ends_at, late_after, delegate_until, target_jenjang_ids, target_kategori_ids)
+       VALUES ($1, 'A', now(), now() + interval '2 hour', now(), now() + interval '2 day', $2::uuid[], $3::uuid[]) RETURNING id`,
+      [d, [cab], [sd]],
+    )).id;
+
+    await old.exec(readFileSync(migrationFiles().find((f) => f.includes("0027_tanpa_kategori"))!, "utf8"));
+
+    const n = async (sql: string) => (await one<{ n: number }>(`SELECT count(*)::int n FROM (${sql}) x`)).n;
+    expect(await n(`SELECT 1 FROM jenjang_kategori`)).toBe(0);
+    expect(await n(`SELECT 1 FROM generus WHERE kategori_id IS NOT NULL`)).toBe(0);
+    expect(await n(`SELECT 1 FROM period_targets WHERE kategori_id IS NOT NULL`)).toBe(0);
+    const sasaran = (await old.query<{ name: string }>(
+      `SELECT g.name FROM agendas a JOIN generus g ON app.agenda_is_target(a, g) WHERE a.id = $1 ORDER BY g.name`,
+      [agenda],
+    )).rows.map((r) => r.name);
+    expect(sasaran).toEqual(["sd", "tk"]);
+    // Pemicu aktif kembali: Caberawit kini cukup tanpa kategori.
+    await expect(
+      old.query(`INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id) VALUES ($1, 'baru', 'P', '2019-01-01', $2)`, [kel, cab]),
+    ).resolves.toBeTruthy();
     await old.close();
   }, 120_000);
 });

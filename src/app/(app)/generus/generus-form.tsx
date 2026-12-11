@@ -148,23 +148,25 @@ function JenjangFields({
           ))}
         </NativeSelect>
       </Field>
-      <Field label="Kategori" htmlFor="kategoriId">
-        <NativeSelect
-          key={selected}
-          id="kategoriId"
-          name="kategoriId"
-          defaultValue={kategori.some((k) => k.id === kategoriId) ? kategoriId : ""}
-          required={kategori.length > 0}
-          disabled={kategori.length === 0}
-        >
-          <NativeSelectOption value="">{kategori.length ? "Pilih kategori" : "Tidak ada kategori"}</NativeSelectOption>
-          {kategori.map((k) => (
-            <NativeSelectOption key={k.id} value={k.id}>
-              {k.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
+      {/* Kategori hanya tampil bila jenjang terpilih memakainya (saat ini tidak ada). */}
+      {kategori.length > 0 && (
+        <Field label="Kategori" htmlFor="kategoriId">
+          <NativeSelect
+            key={selected}
+            id="kategoriId"
+            name="kategoriId"
+            defaultValue={kategori.some((k) => k.id === kategoriId) ? kategoriId : ""}
+            required
+          >
+            <NativeSelectOption value="">Pilih kategori</NativeSelectOption>
+            {kategori.map((k) => (
+              <NativeSelectOption key={k.id} value={k.id}>
+                {k.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+      )}
     </>
   );
 }

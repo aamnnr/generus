@@ -46,11 +46,11 @@ Catatan:
 - **Generus**: anggota yang terdaftar di tepat satu kelompok, punya **kode QR unik**, jenjang, dan status keanggotaan.
 - **Jenjang** (saat ini; tetap dapat dikonfigurasi Superadmin):
   - **Balita** — belum sekolah. Tanpa kategori. **Hanya didata** (sensus jamaah): tidak menjadi sasaran agenda/presensi, tidak punya target & capaian, tidak dicetak kartu QR (`jenjang.ikut_kegiatan = false`).
-  - **Caberawit** — PAUD/TK sampai kelas 6 SD, dengan kategori **PAUD/TK** dan **SD**.
+  - **Caberawit** — PAUD/TK sampai kelas 6 SD. Tanpa kategori.
   - **Pra-Remaja** — sekolah SLTP. Tanpa kategori.
   - **Remaja** — sekolah SLTA. Tanpa kategori.
   - **Pra-Nikah** — sudah lulus SLTA (kerja/kuliah). Tanpa kategori.
-  Sekolah hanya membantu pengelompokan saat kenaikan jenjang. Target kurikulum dapat ditetapkan per jenjang, atau khusus satu kategori Caberawit (mis. hanya SD).
+  Kategori generus hanya lima jenjang ini; cakupan sekolah hanya membantu pengelompokan saat kenaikan jenjang. Target kurikulum ditetapkan per jenjang.
 - **Status generus**:
   - `aktif` — dihitung dalam presensi & target. Tidak ada batas usia: generus tetap aktif sampai menikah.
   - `pindah_sambung` — pindah tempat tinggal ke luar cakupan daerah; tidak lagi dihitung, data historis disimpan.
@@ -75,7 +75,7 @@ Catatan:
 - F-02 Admin Kelompok mengelola data generus (CRUD, import CSV/Excel). Mutasi antar kelompok dalam daerah dilakukan Admin Desa/Daerah, dengan riwayat.
 - F-03 Sistem membuat kode QR unik per generus; kartu QR bisa dicetak massal (PDF, 8–10 kartu per A4).
 - F-04 Jenjang & kategori dikonfigurasi Superadmin. Perpindahan jenjang/kategori dilakukan admin, dibantu pengingat di awal tahun ajaran (Juli):
-  - Balita yang masuk PAUD/TK → Caberawit PAUD/TK; lulus TK → Caberawit SD; lulus kelas 6 → Pra-Remaja.
+  - Balita yang masuk PAUD/TK → Caberawit; Caberawit yang lulus kelas 6 SD → Pra-Remaja.
   - Pra-Remaja yang lulus SLTP → Remaja.
   - Remaja yang lulus SLTA (kerja/kuliah) → Pra-Nikah.
   Admin dapat memproses kenaikan secara massal (centang beberapa generus → ubah jenjang/kategori).
@@ -142,7 +142,7 @@ Alasan tidak memilih alternatif lain:
 | # | Topik | Keputusan |
 |---|-------|-----------|
 | 1 | Input target kurikulum | Peran tersendiri **Tim Kurikulum PPG** di tingkat daerah |
-| 2 | Jenjang | Balita (hanya didata); Caberawit (PAUD/TK & SD); Pra-Remaja (SLTP); Remaja (SLTA); Pra-Nikah (lulus SLTA, kerja/kuliah) — dapat dikonfigurasi |
+| 2 | Jenjang | Balita (hanya didata); Caberawit (PAUD/TK–SD); Pra-Remaja (SLTP); Remaja (SLTA); Pra-Nikah (lulus SLTA, kerja/kuliah) — dapat dikonfigurasi |
 | 3 | Progres kitab | Dicatat per generus |
 | 4 | Kyai | Hanya melihat (read-only) |
 | 5 | Cakupan | Satu daerah (single-tenant). Pohon wilayah tetap berakar di "Daerah" agar bisa diperluas kelak |

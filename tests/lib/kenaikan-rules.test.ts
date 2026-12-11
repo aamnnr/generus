@@ -84,7 +84,7 @@ describe("Remaja → Pra-Nikah", () => {
   });
 });
 
-describe("kenaikan Caberawit & Balita", () => {
+describe("kenaikan Balita & Caberawit", () => {
   const nov = new Date(2026, 10, 14);
   const jul = new Date(2026, 6, 10);
   const s = (key: Parameters<typeof suggestPromotion>[0], birthDate: string, school: string | null, today = nov) => suggestPromotion(key, { birthDate, school }, today);
@@ -96,26 +96,21 @@ describe("kenaikan Caberawit & Balita", () => {
     expect(gradeFromSchool("SDN 2 Cawas")).toBeNull();
   });
 
-  it("SD → Pra-Remaja: kelas 1–5 tidak, kelas 6 hanya Juli–Agustus, SMP ya, tanpa kelas usia ≥ 12", () => {
-    expect(s("sd-ke-pra", "2013-01-01", "SDN 1 kelas 5").suggested).toBe(false);
-    expect(s("sd-ke-pra", "2014-01-01", "SDN 1 kelas 6").suggested).toBe(false);
-    expect(s("sd-ke-pra", "2014-01-01", "SDN 1 kelas 6", jul).suggested).toBe(true);
-    expect(s("sd-ke-pra", "2015-01-01", "SMPN 3 Klaten").suggested).toBe(true);
-    expect(s("sd-ke-pra", "2014-03-01", null)).toEqual({ suggested: true, reason: "usia 12 per 1 Juli" });
-    expect(s("sd-ke-pra", "2015-03-01", null).suggested).toBe(false);
+  it("Caberawit → Pra-Remaja: kelas 1–5 tidak, kelas 6 hanya Juli–Agustus, SMP ya, masih TK tidak, tanpa kelas usia ≥ 12", () => {
+    expect(s("caberawit-ke-pra", "2013-01-01", "SDN 1 kelas 5").suggested).toBe(false);
+    expect(s("caberawit-ke-pra", "2014-01-01", "SDN 1 kelas 6").suggested).toBe(false);
+    expect(s("caberawit-ke-pra", "2014-01-01", "SDN 1 kelas 6", jul).suggested).toBe(true);
+    expect(s("caberawit-ke-pra", "2015-01-01", "SMPN 3 Klaten").suggested).toBe(true);
+    expect(s("caberawit-ke-pra", "2010-01-01", "TK Aisyiyah")).toEqual({ suggested: false, reason: "masih PAUD/TK" });
+    expect(s("caberawit-ke-pra", "2014-03-01", null)).toEqual({ suggested: true, reason: "usia 12 per 1 Juli" });
+    expect(s("caberawit-ke-pra", "2015-03-01", null).suggested).toBe(false);
   });
 
-  it("PAUD/TK → SD: tercatat SD/MI ya, masih TK di luar Juli tidak, tanpa keterangan usia ≥ 6", () => {
-    expect(s("paud-ke-sd", "2020-01-01", "MI Muhammadiyah").suggested).toBe(true);
-    expect(s("paud-ke-sd", "2020-01-01", "TK Aisyiyah").suggested).toBe(false);
-    expect(s("paud-ke-sd", "2020-01-01", null).suggested).toBe(true);
-    expect(s("paud-ke-sd", "2021-01-01", null).suggested).toBe(false);
-  });
-
-  it("Balita → PAUD/TK: tercatat PAUD ya, tanpa keterangan usia ≥ 4", () => {
-    expect(s("balita-ke-paud", "2024-01-01", "PAUD Melati").suggested).toBe(true);
-    expect(s("balita-ke-paud", "2022-03-01", null).suggested).toBe(true);
-    expect(s("balita-ke-paud", "2023-03-01", null).suggested).toBe(false);
+  it("Balita → Caberawit: tercatat PAUD/TK/SD ya, tanpa keterangan usia ≥ 4", () => {
+    expect(s("balita-ke-caberawit", "2024-01-01", "PAUD Melati").suggested).toBe(true);
+    expect(s("balita-ke-caberawit", "2024-01-01", "MI Muhammadiyah").suggested).toBe(true);
+    expect(s("balita-ke-caberawit", "2022-03-01", null).suggested).toBe(true);
+    expect(s("balita-ke-caberawit", "2023-03-01", null).suggested).toBe(false);
   });
 
   it("label segmen tanpa kategori", () => {

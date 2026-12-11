@@ -1,4 +1,4 @@
-// Sasaran agenda dipilih per "segmen" (mis. Caberawit SD, Pra-Remaja, Pra-Nikah)
+// Sasaran agenda dipilih per "segmen" (mis. Caberawit, Pra-Remaja, Pra-Nikah)
 // lalu disimpan sebagai target_jenjang_ids + target_kategori_ids.
 // Aturan di database: kategori hanya menyaring generus yang punya kategori.
 

@@ -4,22 +4,16 @@
 // Lihat PRD F-04: sistem memberi saran, admin yang memutuskan.
 
 export const TRANSITIONS = {
-  "balita-ke-paud": {
-    label: "Balita → Caberawit PAUD/TK",
+  "balita-ke-caberawit": {
+    label: "Balita → Caberawit",
     hint: "Mulai masuk PAUD/TK/KB.",
     from: { jenjang: "Balita", kategori: null },
-    to: { jenjang: "Caberawit", kategori: "PAUD/TK" },
+    to: { jenjang: "Caberawit", kategori: null },
   },
-  "paud-ke-sd": {
-    label: "Caberawit PAUD/TK → Caberawit SD",
-    hint: "Lulus TK dan masuk SD/MI.",
-    from: { jenjang: "Caberawit", kategori: "PAUD/TK" },
-    to: { jenjang: "Caberawit", kategori: "SD" },
-  },
-  "sd-ke-pra": {
-    label: "Caberawit SD → Pra-Remaja",
+  "caberawit-ke-pra": {
+    label: "Caberawit → Pra-Remaja",
     hint: "Lulus SD/MI (kelas 6) dan masuk SLTP.",
-    from: { jenjang: "Caberawit", kategori: "SD" },
+    from: { jenjang: "Caberawit", kategori: null },
     to: { jenjang: "Pra-Remaja", kategori: null },
   },
   "pra-ke-remaja": {
@@ -47,7 +41,7 @@ export const JENJANG_SEKOLAH: Record<string, string> = {
   "Pra-Nikah": "lulus SLTA, kerja/kuliah",
 };
 
-/** "Caberawit SD", atau "Pra-Remaja" untuk jenjang tanpa kategori. */
+/** Nama jenjang, ditambah kategori bila jenjang itu memakai kategori. */
 export function segmentLabel(x: { jenjang: string; kategori: string | null }): string {
   return x.kategori ? `${x.jenjang} ${x.kategori}` : x.jenjang;
 }
@@ -151,11 +145,9 @@ function byGrade(o: { grade: number | null; next: boolean; last: number; age: nu
  *    berarti baru lulus. Di luar itu ia masih duduk di kelas 9.
  * 4. Tanpa keterangan kelas → usia ≥ 15 per 1 Juli tahun ajaran berjalan.
  *
- * Caberawit SD → Pra-Remaja: sama, dengan kelas 6 sebagai kelas akhir (SMP/MTs atau
- * kelas 7+ → ya; kelas 1–5 → tidak); tanpa keterangan → usia ≥ 12.
- * Caberawit PAUD/TK → SD: tercatat SD/MI atau kelas → ya; masih PAUD/TK di luar
- * Juli–Agustus → tidak; tanpa keterangan → usia ≥ 6.
- * Balita → PAUD/TK: tercatat PAUD/TK/KB/RA → ya; tanpa keterangan → usia ≥ 4.
+ * Caberawit → Pra-Remaja: sama, dengan kelas 6 sebagai kelas akhir (SMP/MTs atau
+ * kelas 7+ → ya; kelas 1–5 atau masih PAUD/TK → tidak); tanpa keterangan → usia ≥ 12.
+ * Balita → Caberawit: tercatat PAUD/TK/KB/RA/SD → ya; tanpa keterangan → usia ≥ 4.
  *
  * Remaja → Pra-Nikah: sama, dengan kelas 12 sebagai kelas akhir (tercatat kuliah/kerja/
  * lulus → ya; kelas 10–11 → tidak); tanpa keterangan → usia ≥ 18.
@@ -167,14 +159,11 @@ export function suggestPromotion(key: TransitionKey, g: { birthDate: string; sch
   const ageText = `usia ${age} per 1 Juli`;
 
   switch (key) {
-    case "balita-ke-paud":
+    case "balita-ke-caberawit":
       if (isPreschool(school) || isElementary(school)) return { suggested: true, reason: "tercatat sekolah" };
       return { suggested: age >= 4, reason: ageText };
-    case "paud-ke-sd":
-      if (isElementary(school) || grade !== null) return { suggested: true, reason: grade !== null ? `tercatat kelas ${grade}` : "tercatat SD/MI" };
-      if (isPreschool(school) && !isPromotionSeason(today)) return { suggested: false, reason: "masih PAUD/TK (naik Juli)" };
-      return { suggested: age >= 6, reason: ageText };
-    case "sd-ke-pra":
+    case "caberawit-ke-pra":
+      if (isPreschool(school) && grade === null) return { suggested: false, reason: "masih PAUD/TK" };
       return byGrade({ grade, next: isLowerSecondary(school) || isUpperSchool(school), last: 6, age, minAge: 12, today });
     case "remaja-ke-pranikah":
       if (isAfterSlta(school)) return { suggested: true, reason: "tercatat kuliah/kerja/lulus" };

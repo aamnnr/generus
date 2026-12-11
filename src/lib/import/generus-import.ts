@@ -211,9 +211,9 @@ export function validateRows(sheetRows: unknown[][], ctx: ImportContext): Import
     }
     const katRaw = norm(get("kategori"));
     const slug = (v: string) => norm(v).replace(/[^a-z]/g, "");
-    // Berkas lama: "Remaja" + kategori Mandiri kini jenjang Pra-Nikah; Pelajar cukup "Remaja".
-    const legacy = slug(String(get("jenjang") ?? "")) === "remaja" && (katRaw === "mandiri" || katRaw === "pelajar");
-    const jenjangName = legacy && katRaw === "mandiri" ? "Pra-Nikah" : String(get("jenjang") ?? "");
+    // Berkas lama: "Remaja" + kategori Mandiri kini jenjang Pra-Nikah.
+    const legacyPraNikah = slug(String(get("jenjang") ?? "")) === "remaja" && katRaw === "mandiri";
+    const jenjangName = legacyPraNikah ? "Pra-Nikah" : String(get("jenjang") ?? "");
     const j = ctx.jenjang.find((x) => slug(x.name) === slug(jenjangName));
     if (!j) {
       rows.push(fail(`Jenjang harus salah satu dari: ${ctx.jenjang.map((x) => x.name).join(", ")}`));
@@ -227,10 +227,8 @@ export function validateRows(sheetRows: unknown[][], ctx: ImportContext): Import
         continue;
       }
       kategoriId = k.id;
-    } else if (katRaw && !legacy) {
-      rows.push(fail(`${j.name} tidak memakai kategori; kosongkan kolom Kategori`));
-      continue;
     }
+    // Jenjang tanpa kategori: isi kolom Kategori dari berkas lama (mis. PAUD/TK, SD) diabaikan.
     const guardianPhone = normalizePhone(get("guardianPhone"));
     if (guardianPhone === undefined) {
       rows.push(fail("No. HP tidak valid (contoh 081234567890)"));

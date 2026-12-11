@@ -54,7 +54,11 @@ beforeAll(async () => {
   const j = await db.query<{ name: string; id: string }>(`SELECT name, id FROM jenjang`);
   praRemaja = j.rows.find((r) => r.name === "Pra-Remaja")!.id;
   caberawit = j.rows.find((r) => r.name === "Caberawit")!.id;
-  sd = (await db.query<{ id: string }>(`SELECT id FROM jenjang_kategori WHERE name = 'SD'`)).rows[0].id;
+  // Tidak ada kategori bawaan lagi; kategori uji di Caberawit untuk memeriksa aturannya.
+  sd = (await db.query<{ id: string }>(
+    `INSERT INTO jenjang_kategori (jenjang_id, name, sort_order) VALUES ($1, 'Uji', 1) RETURNING id`,
+    [caberawit],
+  )).rows[0].id;
 
   await addGenerus(unit.kelA1, "Generus A1");
   await addGenerus(unit.kelA2, "Generus A2");
@@ -156,7 +160,7 @@ describe("hak tulis generus", () => {
 });
 
 describe("aturan jenjang & status", () => {
-  it("Caberawit wajib punya kategori", async () => {
+  it("jenjang yang memakai kategori wajib mengisinya", async () => {
     await expect(
       db.query(
         `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id) VALUES ($1, 'C', 'P', '2017-01-01', $2)`,
@@ -165,7 +169,7 @@ describe("aturan jenjang & status", () => {
     ).rejects.toThrow(/Kategori wajib/);
   });
 
-  it("Pra-Remaja tidak memakai kategori", async () => {
+  it("jenjang tanpa kategori menolak kategori", async () => {
     await expect(
       db.query(
         `INSERT INTO generus (kelompok_id, name, gender, birth_date, jenjang_id, kategori_id)

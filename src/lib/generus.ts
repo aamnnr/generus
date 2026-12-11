@@ -23,12 +23,10 @@ export const STATUS_LABEL: Record<GenerusStatus, string> = {
   menikah: "Menikah",
 };
 
-/** Filter jenjang gabungan jenjang + kategori, dipakai di URL. */
+/** Filter jenjang, dipakai di URL. */
 export const JENJANG_FILTERS = {
   balita: { label: "Balita", jenjang: "Balita", kategori: null },
-  caberawit: { label: "Caberawit (semua)", jenjang: "Caberawit", kategori: null },
-  "caberawit-paud": { label: "Caberawit PAUD/TK", jenjang: "Caberawit", kategori: "PAUD/TK" },
-  "caberawit-sd": { label: "Caberawit SD", jenjang: "Caberawit", kategori: "SD" },
+  caberawit: { label: "Caberawit", jenjang: "Caberawit", kategori: null },
   "pra-remaja": { label: "Pra-Remaja", jenjang: "Pra-Remaja", kategori: null },
   remaja: { label: "Remaja", jenjang: "Remaja", kategori: null },
   "pra-nikah": { label: "Pra-Nikah", jenjang: "Pra-Nikah", kategori: null },

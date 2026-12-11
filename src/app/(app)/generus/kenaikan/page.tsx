@@ -53,7 +53,7 @@ async function Kenaikan({ searchParams }: Pick<PageProps<"/generus/kenaikan">, "
       ...suggestPromotion(p.t, g, today),
     })) ?? [];
   // Kenaikan antarjenjang sekolah: kelas akhir SD = 6, SLTP = 9, SLTA = 12.
-  const lastGrade = p.t === "pra-ke-remaja" ? 9 : p.t === "sd-ke-pra" ? 6 : p.t === "remaja-ke-pranikah" ? 12 : null;
+  const lastGrade = p.t === "pra-ke-remaja" ? 9 : p.t === "caberawit-ke-pra" ? 6 : p.t === "remaja-ke-pranikah" ? 12 : null;
   const school = lastGrade === 12 ? "SMAN 1 kelas 11" : lastGrade === 9 ? "SMPN 2 kelas 8" : "SDN 1 kelas 5";
 
   return (

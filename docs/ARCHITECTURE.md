@@ -65,7 +65,7 @@ users            (id, name, phone, email, active)
 user_roles       (user_id, unit_id, role[superadmin|kurikulum|admin|kyai], ...)
                   -- kurikulum: hanya di unit level daerah; kyai: read-only
 jenjang          (id, name, order)                    -- Balita, Caberawit, Pra-Remaja, Remaja, Pra-Nikah
-jenjang_kategori (id, jenjang_id, name)               -- hanya Caberawit: PAUD/TK, SD
+jenjang_kategori (id, jenjang_id, name)               -- saat ini kosong (generus cukup berjenjang); tetap dapat dikonfigurasi
 generus          (id, kelompok_id → units, name, gender, birth_date,
                   jenjang_id, kategori_id?, qr_token UNIQUE,  -- kategori_id wajib jika jenjang punya kategori
                   status[aktif|pindah_sambung|menikah],
